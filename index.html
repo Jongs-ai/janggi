@@ -221,8 +221,8 @@ details summary{cursor:pointer;min-height:32px}
   <button role="tab" id="tabQuiz" aria-selected="false"><span class="ni">學</span>아카데미</button>
   <button role="tab" id="tabRank" aria-selected="false"><span class="ni">榜</span>랭킹</button>
 </nav>
-<script>window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
-<script src="fb.js?v=26567dc6"></script>
+<script>window.BUILD='d553f022';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
+<script src="fb.js?v=390fb095"></script>
 <script>
 {
 const SETUP={'마상상마 (안상)':'nbbn','상마마상 (바깥상)':'bnnb','마상마상 (오른상)':'nbnb','상마상마 (왼상)':'bnbn'};
@@ -841,7 +841,7 @@ async function rkFetch(){if(!gDb||rkLoad)return;rkLoad=true;rkErr='';renderRank(
 function rkList(kind){const rows=(rkRows||[]).filter(r=>r.id!==gUid);if(st.nick)rows.push({id:gUid,...myRk()});return rows.sort(RKS[kind].sort)}
 function renderRank(){if(st.mode!=='rank')return;const el=$('pRank');
   if(!gDb){el.innerHTML=`<h2>랭킹</h2><p class="sub">랭킹 저장소에 연결하는 중이에요…${window.WEB?'':' 계속 이 화면이면 Claude에 로그인된 상태로 열어 주세요.'}</p>`;return}
-  if(!st.nick&&window.WEB){el.innerHTML='<h2>랭킹</h2><p class="sub">랭킹에 참가하려면 초대 코드와 닉네임이 필요해요.</p><div class="ctrl" style="margin-top:10px"><button class="pri" id="rkJoin">참가하기</button></div>';$('rkJoin').onclick=()=>nickGate();return}
+  if(!st.nick&&window.WEB){el.innerHTML='<h2>랭킹</h2><p class="sub">랭킹에 참가하려면 초대 코드와 닉네임이 필요해요.</p><div class="ctrl" style="margin-top:10px"><button class="pri" id="rkJoin">참가하기</button></div>';$('rkJoin').onclick=()=>nickGate();if(!rkAuto){rkAuto=1;nickGate()}return}
   if(!st.nick){el.innerHTML=`<h2>랭킹 닉네임 정하기</h2><p class="sub">랭킹에는 닉네임만 보여요. 계정 이름이나 기보는 올라가지 않아요. <b>한 번 정하면 바꿀 수 없어요.</b></p>
     <label class="f">닉네임 (2~12자)<input id="rkNick" maxlength="12" style="display:block;width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid var(--line);border-radius:10px;margin-top:4px" value="${esc(st.nick||'')}" placeholder="예) 장기왕"></label><div class="err" id="rkE"></div>
     <div class="ctrl" style="margin-top:10px"><button class="pri" id="rkOk">랭킹 참가</button></div>`;
@@ -871,6 +871,7 @@ function renderRank(){if(st.mode!=='rank')return;const el=$('pRank');
 // 켤 때 항상 대국 로비부터 (두던 대국이 있으면 그 대국으로)
 function toLobby(){if(st.mode!=='ai')setMode('ai');if(!gameOn())st.inLobby=true}
 // 처음 들어온 사람은 로비에서 바로 랭킹 닉네임 정하기
+let rkAuto=0;
 async function nickGate(){if(!gDb||!gUid||st.nick)return;
   if(window.WEB){try{const wn=await window.WEB.nick();if(wn){const m=await gDb.doc('members/'+gUid).get();if(m.exists){st.nick=wn;rkLast='';save();rkQueue();render();return}}}catch(e){}}
   try{const d=await gDb.doc('rank/'+gUid).get();const v=d.exists?d.data():null;if(v&&v.nick){st.nick=String(v.nick).slice(0,12);save();if(st.mode==='rank')renderRank();return}}catch(e){}
