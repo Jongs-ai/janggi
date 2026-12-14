@@ -36,6 +36,14 @@ html,body{height:100%;overflow:hidden}
 .hero{background:linear-gradient(160deg,#5a3a1a,#2a1a0b);border-radius:16px;padding:26px 20px;text-align:center;box-shadow:0 10px 30px #0004}
 .htitle{font:900 34px/1.1 "Noto Serif KR",serif;color:#f6e7c8;margin:4px 0}
 button.huge{width:100%;max-width:420px;min-height:60px;border-radius:30px;border:0;background:#e0ad4c;color:#2a1a0b;font:900 22px "Noto Sans KR",sans-serif;box-shadow:0 6px 0 #a87a26}
+.gmain,.gsub{display:flex;align-items:center;gap:14px;width:100%;max-width:460px;margin:0 auto;border-radius:18px;padding:14px 18px;text-align:left;box-sizing:border-box;cursor:pointer;min-height:0}
+.gmain{border:0;background:linear-gradient(180deg,#f2c766,#d99a35);color:#2a1a0b;box-shadow:0 6px 0 #9c6b1f,0 10px 20px #0005}
+.gmain:active{transform:translateY(3px);box-shadow:0 3px 0 #9c6b1f}
+.gsub{margin-top:14px;border:1.5px solid #8fb2e6;background:#8fb2e61a;color:#dfeaff;padding:12px 18px}
+.gic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 24px "Noto Serif KR",serif;flex:none}
+.gmain .gic{background:#2a1a0b;color:#f2c766}.gsub .gic{width:40px;height:40px;font-size:20px;background:#8fb2e633}
+.gtx{display:flex;flex-direction:column;gap:2px}.gmain b{font:900 21px "Noto Sans KR",sans-serif}.gmain small{font-size:12.5px;opacity:.85}
+.gsub b{font:800 17px "Noto Sans KR",sans-serif}.gsub small{font-size:12px;color:#b9c9e6}.garr{margin-left:auto;font-size:22px;opacity:.6}
 .hintpick{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:15px;color:#e2cfa8}.hintpick input{width:22px;height:22px;accent-color:#e0ad4c}.hintpick span{font-size:13px;opacity:.85}
 button.huge:active{transform:translateY(3px);box-shadow:0 3px 0 #a87a26}
 .lob h2{font:700 15px "Noto Sans KR",sans-serif;color:var(--mute);margin:18px 0 8px}
@@ -134,8 +142,8 @@ details summary{cursor:pointer;min-height:32px}
 <section id="lobby" hidden>
   <div class="hero"><p class="sub" style="color:#e2cfa8;margin:0">급수전</p><p class="htitle">오늘도 한 판</p>
     <p style="color:#e2cfa8;margin:6px 0 16px">5분 + 30초 초읽기 3회 · 내 급수 ±1 상대와 매칭</p>
-    <button class="huge" id="lStart">대국 신청</button>
-    <label class="hintpick"><input type="checkbox" id="lHint"> 힌트 켜고 두기 <span id="lHintTx"></span></label></div>
+    <button class="gmain" id="lStart"><span class="gic">將</span><span class="gtx"><b>실전 대국 신청</b><small>급수·전적·승포인트에 반영돼요</small></span><span class="garr">›</span></button>
+    <button class="gsub" id="lPrac"><span class="gic">💡</span><span class="gtx"><b>연습 대국 · 힌트(AI)</b><small>AI가 최고의 수를 알려줘요 · 기록 안 됨</small></span><span class="garr">›</span></button></div>
   <div class="lob"><h2>관심 대국 · 9단 대 9단</h2><div class="list" id="lWatch"></div>
   <p class="sub" style="margin-top:14px">승포인트: 이기면 +1, 지면 -1. 10급까지는 3점, 1단까지는 5점, 그 위는 7점을 모으면 승급, -3이면 강등. 상대가 한 급 위면 내가 초(선), 같은 급이면 무작위, 아래면 내가 한. 포진은 한이 먼저 고르고 초가 보고 골라요. 힌트를 켠 판은 점수에 안 들어가요. 급수가 바뀌면 승포인트와 현급수 전적은 0부터 다시 시작하고, 총 전적은 계속 쌓여요.</p>
   <div class="ctrl" style="margin-top:10px"><button id="lReset" class="danger">급수 초기화</button></div></div>
@@ -451,7 +459,7 @@ let watchMore=false;
 function renderLobby(){const lob=st.mode==='ai'&&(st.inLobby!==false||!st.g)&&!gameOn();
   $('lobby').hidden=!lob;$('game').hidden=lob;$('mebar').hidden=!lob;if(!lob)return;
   const cur=st.games.filter(x=>x.d>=(st.rkSince||0)&&x.rank===st.rank&&!x.hint),w=cur.filter(x=>x.win).length;const all=st.games.filter(x=>!x.hint),aw=all.filter(x=>x.win).length;const need=NEED(st.rank);
-  $('lHint').checked=!!st.preHint;$('lHintTx').textContent=st.preHint?'· 연습 대국, 전적·승포인트 미반영':'· 꺼짐: 전적·승포인트 반영';
+  
   $('mebar').innerHTML=`${avatar('나','#3b2712')}<div><b>${LVN(st.rank)} 나</b><div class="sub" style="margin:0">현급수 ${w}승 ${cur.length-w}패 · 총 ${aw}승 ${all.length-aw}패 · 승포인트 <b>${st.wp}/${need}</b> ${'●'.repeat(Math.max(0,st.wp))}${'○'.repeat(Math.max(0,need-Math.max(0,st.wp)))}</div></div>`;
   $('lWatch').innerHTML=WATCH.slice(0,watchMore?WATCH.length:4).map((w,k)=>`<button class="item" data-w="${k}"><span><span style="color:var(--cho)">楚</span> 9단 ${esc(w.a)} <span class="sub">${w.cho.split(' ')[0]}</span><br><span style="color:var(--han)">漢</span> 9단 ${esc(w.b)} <span class="sub">${w.han.split(' ')[0]}</span></span><span class="sub">관전 ▸</span></button>`).join('');
   $('lWatch').insertAdjacentHTML('beforeend',`<button class="item" id="wMore" style="justify-content:center"><span class="sub">${watchMore?'접기 ▲':`더보기 (${WATCH.length-4}개) ▼`}</span></button>`);$('wMore').onclick=()=>{watchMore=!watchMore;render()};
@@ -884,7 +892,7 @@ function setMode(m){if(m===st.mode)return;const keep=['cho','han','fen','moves',
   Object.assign(st,blank(),st.snap[m]||{});st.mode=m;if(m==='quiz')st.quiz=null;if(m==='solo'&&!st.snap.solo)Object.assign(st,blank());
   sel=null;gameUiKey='';revKey='';save();syncSolo();render();if(brain)getRules(st.cur).then(()=>{render();pump()})}
 $('tabWatch').onclick=()=>{if(st.mode==='watch')return;if(st.snap.watch&&st.w)setMode('watch');else{setMode('ai');st.inLobby=true;save();render();$('lWatch').scrollIntoView({block:'start'})}};
-$('tabAi').onclick=()=>{if(st.mode==='ai'&&!gameOn()){st.inLobby=true;save();render();return}setMode('ai')};$('lStart').onclick=()=>matchStart();$('lHint').onchange=e=>{st.preHint=e.target.checked;save();render()};
+$('tabAi').onclick=()=>{if(st.mode==='ai'&&!gameOn()){st.inLobby=true;save();render();return}setMode('ai')};$('lStart').onclick=()=>{st.preHint=false;save();matchStart()};$('lPrac').onclick=()=>{st.preHint=true;save();matchStart()};
 let resetArm=0;$('lReset').onclick=()=>{const b=$('lReset');if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='정말 18급으로 초기화할까요? 한 번 더 누르세요';setTimeout(()=>{b.textContent='급수 초기화'},4000);return}
   resetArm=0;st.rank=0;st.wp=0;st.rkSince=Date.now();b.textContent='18급으로 초기화했어요';save();render();setTimeout(()=>{b.textContent='급수 초기화'},2500)};$('tabSolo').onclick=()=>setMode('solo');$('tabRank').onclick=()=>{setMode('rank');renderRank()};$('graph').onclick=e=>{const n=st.moves.length;if(!n||gameOn())return;const r=$('graph').getBoundingClientRect();st.cur=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n)));sel=null;save();render();pump()};$('tabQuiz').onclick=()=>{if(st.mode==='quiz'){toAcad();return}setMode('quiz');if(!st.quiz)setTimeout(()=>{const n=document.querySelector('.stg .nx');if(n&&n.dataset.s>9)n.scrollIntoView({block:'center'})},50)};
 
