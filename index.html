@@ -228,11 +228,11 @@ details summary{cursor:pointer;min-height:32px}
   <button role="tab" id="tabQuiz" aria-selected="false"><span class="ni">學</span>아카데미</button>
   <button role="tab" id="tabRank" aria-selected="false"><span class="ni">榜</span>랭킹</button>
 </nav>
-<script>window.BUILD='c3a6c552';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
+<script>window.BUILD='35dff173';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
 <script src="fb.js?v=390fb095"></script>
 <script>
 {
-let solV='list';
+let solV='list',preFin=false;
 const SETUP={'마상상마 (안상)':'nbbn','상마마상 (바깥상)':'bnnb','마상마상 (오른상)':'nbnb','상마상마 (왼상)':'bnbn'};
 const NAMES=Object.keys(SETUP);
 const FILES='abcdefghi';
@@ -283,7 +283,7 @@ function mergeSt(L,R){const newer=(R.savedAt||0)>=(L.savedAt||0)?R:L,o=Object.as
   if(snap.exists){const d=snap.data();let R=null;try{R=d.json?JSON.parse(d.json):null}catch(e){}
     if(R&&R.epoch!==EPOCH){R=null;try{await db.doc('rank/'+id).delete()}catch(e){}}
     if(R&&Array.isArray(R.moves)){R.savedAt=R.savedAt||d.savedAt||0;const keepUi={mode:st.mode,g:st.g,quiz:st.quiz,moves:st.moves,cur:st.cur,fen:st.fen,cho:st.cho,han:st.han,me:st.me,flip:st.flip,snap:st.snap};
-      const fresh=!st.savedAt&&!(st.games||[]).length;const m=mergeSt(st,R);if(!fresh)Object.assign(m,keepUi);
+      const fresh=!st.savedAt&&!(st.games||[]).length;const m=mergeSt(st,R);if(preFin){m.rank=st.rank;m.wp=st.wp;m.rkSince=st.rkSince}if(!fresh)Object.assign(m,keepUi);
       for(const k of Object.keys(st))if(!(k in m))delete st[k];Object.assign(st,m);changed=true;try{localStorage.setItem('janggi-board2',JSON.stringify(st))}catch(e){}
       rulesCache.clear&&rulesCache.clear();sel=null;mineKey='';gameUiKey='';render();if(st.moves.length||st.fen)getRules(st.cur).then(()=>{render();pump()})}}
   rready=true;if(!st.savedAt)st.savedAt=Date.now();rDirty=true;pushRemote();if(changed){toLobby();render()}nickGate()}catch(e){console.warn('db',e);noDb=true}})();
@@ -590,7 +590,7 @@ function startGame(lv,tc,side,cho,han,opp){
   Object.assign(st,blank(),{me:side,cho,han,flip:side==='한',inLobby:false,hint:!!st.preHint});
   const t=TC[tc];st.g={id:Date.now(),lv,tc,opp,res:null,hinted:false,clk:t?{w:{t:t[0],p:t[2],byo:false},b:{t:t[0],p:t[2],byo:false}}:null};
   sel=null;gameUiKey='';save();render();shout('대국 시작');getRules(0).then(()=>{render();pump()})}
-function finish(win,why){const g=st.g;if(!g||g.res)return;g.res={win,why};const mine=win===st.me;
+function finish(win,why){const g=st.g;if(!g||g.res)return;if(!rready&&!noDb)preFin=true;g.res={win,why};const mine=win===st.me;
   const before=st.rank;
   if(g.hinted)g.note=`힌트를 켠 판이라 연습 대국이에요. 전적과 승포인트에는 들어가지 않아요.`;
   else if(mine&&g.lv<st.rank-1)g.note='내 급수보다 두 급 이상 낮은 상대라 승포인트는 그대로예요.';
