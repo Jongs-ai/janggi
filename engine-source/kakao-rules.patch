@@ -1,0 +1,60 @@
+diff --git a/src/position.cpp b/src/position.cpp
+index e118ea9..b5e7fa4 100644
+--- a/src/position.cpp
++++ b/src/position.cpp
+@@ -1208,6 +1208,16 @@ bool Position::legal(Move m) const {
+     assert(!count<KING>(us) || piece_on(square<KING>(us)) == make_piece(us, KING));
+     assert(board_bb() & to);
+ 
++    // Kakao ten-point rule: with 10 points or less (Han incl. 1.5 deom), only checks are legal
++    if (var->kakaoTenPointRule && !gives_check(m))
++    {
++        int pts2 = 2 * (13 * count(us, ROOK) + 7 * count(us, JANGGI_CANNON) + 5 * count(us, HORSE)
++                        + 3 * count(us, JANGGI_ELEPHANT) + 3 * count(us, WAZIR) + 2 * count(us, SOLDIER))
++                 + (us == BLACK ? 3 : 0);
++        if (pts2 <= 20)
++            return false;
++    }
++
+     // Illegal checks
+     if ((!checking_permitted() || (sittuyin_promotion() && type_of(m) == PROMOTION)
+          || (!drop_checks() && type_of(m) == DROP))
+diff --git a/src/variant.cpp b/src/variant.cpp
+index aa080bc..882a879 100644
+--- a/src/variant.cpp
++++ b/src/variant.cpp
+@@ -1856,6 +1856,14 @@ Variant* janggi_modern_variant() {
+     v->nnueAlias             = "janggi";
+     return v;
+ }
++// Kakao Janggi rules: modern rules plus the ten-point rule.
++// A side whose material (Han +1.5 deom) is 10 points or less may only play checking moves;
++// any other move (including pass) is illegal, so having no checking move loses.
++Variant* janggi_kakao_variant() {
++    Variant* v           = janggi_modern_variant()->init();
++    v->kakaoTenPointRule = true;
++    return v;
++}
+ // Casual rules of Janggi, where bikjang and material counting are not considered
+ Variant* janggi_casual_variant() {
+     Variant* v          = janggi_variant()->init();
+@@ -1994,6 +2002,7 @@ void VariantMap::init() {
+     add("janggi", janggi_variant());
+     add("janggitraditional", janggi_traditional_variant());
+     add("janggimodern", janggi_modern_variant());
++    add("janggikakao", janggi_kakao_variant());
+     add("janggicasual", janggi_casual_variant());
+ #endif
+ }
+diff --git a/src/variant.h b/src/variant.h
+index 6136c89..86fa5ed 100644
+--- a/src/variant.h
++++ b/src/variant.h
+@@ -163,6 +163,7 @@ struct Variant {
+     int              collinearN                   = 0;
+     Value            connectValue                 = VALUE_MATE;
+     MaterialCounting materialCounting             = NO_MATERIAL_COUNTING;
++    bool             kakaoTenPointRule            = false;  // 카카오 장기: 10점 이하인 쪽은 장군만 둘 수 있음
+     bool             adjudicateFullBoard          = false;
+     CountingRule     countingRule                 = NO_COUNTING;
+     CastlingRights   castlingWins                 = NO_CASTLING;

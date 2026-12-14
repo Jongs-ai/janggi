@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="종재의 장기 고수되기 프로젝트">
+<title>Jong's 장기</title>
+<meta name="claude:search" content="브라우저 안의 장기 엔진과 두는 장기 연습판입니다. 18급부터 9단까지 AI와 급수전을 두며 승급하고, 대국이 끝나면 내 수와 엔진 1순위를 장면별로 비교하는 복기와 일치율이 나오며, 자주 틀린 장면은 묘수풀이 퀴즈로 다시 풉니다. 혼자 양쪽을 두거나 기보를 붙여 넣어 분석할 수도 있고, 나무색 장기판에 초록 초와 빨간 한 기물, 추천 수 화살표, 승률 막대, 초읽기 시계가 보입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1e7,#17130e);--ink:light-dark(#231a10,#efe6d6);--mute:light-dark(#6f604c,#a99a83);
+--panel:light-dark(#fffdf8,#221c15);--line:light-dark(#e4d9c5,#3a3026);--soft:light-dark(#f3ecdf,#2b241b);
+--wood:light-dark(#e6bf7f,#a9814a);--wood2:light-dark(#d9a95e,#94703d);
+--cho:#1d4fa0;--han:#c1272d;--acc:#1f4fd1;--warn:#d97706;--bad:#c1272d;--ok:#1d4fa0;--brown:#3b2712;--sel:light-dark(#3b2712,#e8b75a);--mebg:light-dark(#f7e3b5,#4a3418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--brown);color:#f6e7c8;padding:12px 16px 0}
+header .in{max-width:1240px;margin:auto}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+h1{font:900 28px/1.05 "Noto Serif KR",serif;margin:0}
+header p{margin:0;font-size:13px;color:#e2cfa8}
+header{padding-bottom:12px}
+html,body{height:100%;overflow:hidden}
+#app{position:fixed;top:0;left:0;right:0;bottom:var(--hid,0px);overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+#bnav{position:fixed;left:0;right:0;bottom:var(--hid,0px);z-index:30;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
+#bnav button{flex:1;border:0;border-radius:0;background:transparent;color:var(--mute);min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 13px "Noto Sans KR",sans-serif}
+#bnav .ni{font:900 18px/1 "Noto Serif KR",serif}
+#bnav button[aria-selected=true]{color:var(--sel);background:var(--soft)}
+#mebar{position:fixed;left:0;right:0;bottom:calc(var(--hid,0px) + 58px + calc(env(safe-area-inset-bottom,0px) + 20px));z-index:29;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-top:1px solid var(--line)}
+#mebar[hidden]{display:none}
+#mebar .av{width:46px;height:46px;margin:0}
+#lobby{max-width:760px;margin:auto;padding:14px 12px}
+.hero{background:linear-gradient(160deg,#5a3a1a,#2a1a0b);border-radius:16px;padding:26px 20px;text-align:center;box-shadow:0 10px 30px #0004}
+.htitle{font:900 34px/1.1 "Noto Serif KR",serif;color:#f6e7c8;margin:4px 0}
+button.huge{width:100%;max-width:420px;min-height:60px;border-radius:30px;border:0;background:#e0ad4c;color:#2a1a0b;font:900 22px "Noto Sans KR",sans-serif;box-shadow:0 6px 0 #a87a26}
+.hintpick{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:15px;color:#e2cfa8}.hintpick input{width:22px;height:22px;accent-color:#e0ad4c}.hintpick span{font-size:13px;opacity:.85}
+button.huge:active{transform:translateY(3px);box-shadow:0 3px 0 #a87a26}
+.lob h2{font:700 15px "Noto Sans KR",sans-serif;color:var(--mute);margin:18px 0 8px}
+main{max-width:1240px;margin:auto;padding:14px 12px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+svg#board{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 6px 24px #0003;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);margin:8px 0;font-size:15px}
+.pbar .who{display:flex;align-items:center;gap:8px;font-weight:700}
+.pbar .clk{font:700 18px/1 ui-monospace,Menlo,monospace;padding:6px 10px;border-radius:8px;background:var(--soft)}
+.pbar.on .clk{background:var(--brown);color:#f6e7c8}.pbar .clk.low{background:var(--bad);color:#fff}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.status{display:flex;align-items:center;gap:10px;margin:8px 2px 0;font-size:15px;min-height:28px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.panel h2{font:700 15px/1.3 "Noto Sans KR",sans-serif;margin:0 0 10px;color:var(--mute)}
+.big{font:900 26px/1.2 "Noto Serif KR",serif;margin:0 0 6px}
+.win{display:flex;height:34px;border-radius:8px;overflow:hidden;font-weight:700;font-size:15px;color:#fff}
+.win div{display:flex;align-items:center;padding:0 10px;transition:width .4s;white-space:nowrap;overflow:hidden}
+.win .c{background:var(--cho)}.win .h{background:var(--han);justify-content:flex-end}
+.sub{font-size:13px;color:var(--mute);margin-top:4px}
+.cands{display:grid;gap:6px}
+.cand{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:16px}
+.cand.top{outline:2px solid var(--acc)}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;color:#fff;font-weight:700;font-size:14px;margin-left:6px}
+.t0{background:var(--acc)}.t1{background:var(--ok)}.t2{background:#b8860b}.t3{background:var(--warn)}.t4{background:var(--bad)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--brown);color:#f6e7c8;border-color:var(--brown);font-weight:700}
+button.danger{color:var(--bad)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:6px 0 10px}
+.stat{background:var(--soft);border-radius:8px;padding:8px 10px}.stat b{display:block;font-size:22px;line-height:1.2}.stat span{font-size:12px;color:var(--mute)}
+.daily{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#6a4518,#2a1a0b);color:#f6e7c8;margin:6px 0 14px;flex-wrap:wrap}
+.daily .fire{font-weight:900;font-size:18px;margin-left:auto}
+.rk #boardSec,.rk section .panel:not(#pRank),.rk .note{display:none!important}.rk #pRank{display:block!important}
+.rkme{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#4a3018,#2a1a0b);color:#f6e7c8;border:1px solid #b8894a;border-radius:14px;padding:14px}
+.rkme .big{font:900 28px/1 "Noto Serif KR",serif;color:#ffd76a;margin-left:auto;text-align:right;flex:none;white-space:nowrap}.rkme .av{flex:none}.rkme>div:nth-child(2){flex:1}.rkme .big small{display:block;font:600 12px "Noto Sans KR",sans-serif;color:#e2cfa8;margin-top:4px}
+.rktabs{display:flex;gap:6px;margin:12px 0 8px}.rktabs button{flex:1;padding:8px 4px;font-size:13px}.rktabs button[aria-pressed=true]{background:var(--brown);color:#fff;border-color:var(--brown)}
+.rkrow{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line)}.rkrow.me{background:var(--mebg);color:var(--ink);border-radius:10px;border-bottom:0}
+.rkn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 14px "Noto Sans KR",sans-serif;background:var(--soft);color:var(--ink);flex:none}
+.rkn.g1{background:#e9b949;color:#3a2600}.rkn.g2{background:#c9ced6;color:#2b2f36}.rkn.g3{background:#d49763;color:#3a1d06}
+.rkrow .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkrow .sc{margin-left:auto;text-align:right;font-weight:800;white-space:nowrap}.rkrow .sc small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.up3{color:#2f8a3a;font-size:12px}.dn3{color:#c0392b;font-size:12px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-align:left;min-height:100px;color:var(--ink)}
+.menu .ic{font:900 26px/1 "Noto Serif KR",serif;color:#c8952e;margin-bottom:4px}.menu b{font-size:16px}.menu .sub{font-size:12px;margin:0}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 14px}
+.stg button{min-height:64px;padding:6px 2px;border-radius:12px;border:1px solid var(--line);background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:900 18px "Noto Serif KR",serif;color:var(--ink)}
+.stg button small{font:600 11px "Noto Sans KR",sans-serif;color:#d8a531;letter-spacing:1px}
+.stg button.lock{opacity:.45}.stg button.clr{background:linear-gradient(#e7bd62,#c8952e);color:#2a1a0b;border-color:#a87a26}.stg button.clr small{color:#5a3a0a}
+.stg button.nx{outline:3px solid #e0ad4c;outline-offset:1px}
+.list{display:grid;gap:6px}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;width:100%;background:var(--soft);border:0}
+.moves{display:flex;flex-wrap:wrap;gap:4px;max-height:200px;overflow:auto;font-size:14px}
+.mv{padding:4px 7px;border-radius:6px;background:var(--soft);cursor:pointer;border:1px solid transparent;min-height:32px;font-size:14px}
+.mv.cur{border-color:var(--acc)}.mv i{font-style:normal;color:var(--mute);margin-right:3px;font-size:12px}
+.mv.j4{color:var(--bad);font-weight:700}.mv.j3{color:var(--warn);font-weight:700}.mv.j2{color:#b8860b}
+.rank{display:flex;align-items:center;gap:12px}
+.badge{font:900 22px/1 "Noto Serif KR",serif;background:var(--brown);color:#f6e7c8;border-radius:10px;padding:10px 12px}
+svg#graph{width:100%;height:70px;display:block}
+textarea{width:100%;min-height:90px;font:15px/1.5 "Noto Sans KR",sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--han);padding-left:10px}
+.err{color:var(--bad);font-size:14px;min-height:1em}
+details summary{cursor:pointer;min-height:32px}
+[hidden]{display:none!important}
+.bwrap{position:relative}
+#ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none;border-radius:10px}
+#ov.show{pointer-events:auto;background:#1a1008c4;backdrop-filter:blur(2px)}
+.card{background:linear-gradient(160deg,#4a3018,#2a1a0b);color:#f6e7c8;border:1px solid #b8894a;border-radius:16px;padding:22px 24px;text-align:center;box-shadow:0 18px 50px #000a;width:min(92%,380px);animation:pop .35s ease-out}
+.card h3{font:900 30px/1.15 "Noto Serif KR",serif;margin:4px 0 8px}
+.card p{margin:4px 0;color:#e2cfa8;font-size:15px}
+.card button{margin-top:12px}.card button.pri{background:#e0ad4c;color:#2a1a0b;border-color:#e0ad4c}
+.vs{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:12px 0}
+.av{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 24px "Noto Serif KR",serif;color:#fff;margin:auto;box-shadow:inset 0 -4px 0 #0003}
+.spin{width:44px;height:44px;border:4px solid #e2cfa855;border-top-color:#f6e7c8;border-radius:50%;margin:10px auto;animation:sp 1s linear infinite}
+.shout{font:900 64px/1 "Noto Serif KR",serif;color:#fff;text-shadow:0 4px 0 #8a1010,0 0 24px #ff3b3b;animation:shout 1s ease-out forwards}
+.up{color:#ffd76a;font-weight:900;font-size:20px}
+.pbar .av{width:34px;height:34px;font-size:15px;margin:0}
+.chip{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--soft);color:var(--mute);font-weight:500}
+#board g.pc{transition:transform .22s ease-out}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes shout{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.card,.shout,.spin{animation:none}#board g.pc{transition:none}}
+@media(prefers-reduced-motion:reduce){.win div{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="in">
+  <div class="top"><h1>Jong's 장기</h1><p>종재의 장기 고수되기 프로젝트 입니다.</p></div>
+</div></header>
+<section id="lobby" hidden>
+  <div class="hero"><p class="sub" style="color:#e2cfa8;margin:0">급수전</p><p class="htitle">오늘도 한 판</p>
+    <p style="color:#e2cfa8;margin:6px 0 16px">5분 + 30초 초읽기 3회 · 내 급수 ±1 상대와 매칭</p>
+    <button class="huge" id="lStart">대국 신청</button>
+    <label class="hintpick"><input type="checkbox" id="lHint"> 힌트 켜고 두기 <span id="lHintTx"></span></label></div>
+  <div class="lob"><h2>관심 대국 · 9단 대 9단</h2><div class="list" id="lWatch"></div>
+  <p class="sub" style="margin-top:14px">승포인트: 이기면 +1, 지면 -1. 10급까지는 3점, 1단까지는 5점, 그 위는 7점을 모으면 승급, -3이면 강등. 상대가 한 급 위면 내가 초(선), 같은 급이면 무작위, 아래면 내가 한. 포진은 한이 먼저 고르고 초가 보고 골라요. 힌트를 켠 판은 점수에 안 들어가요. 급수가 바뀌면 승포인트와 현급수 전적은 0부터 다시 시작하고, 총 전적은 계속 쌓여요.</p>
+  <div class="ctrl" style="margin-top:10px"><button id="lReset" class="danger">급수 초기화</button></div></div>
+</section>
+<main id="game">
+<section id="boardSec">
+  <div class="pbar" id="pTop"></div>
+  <div class="bwrap"><svg id="board" viewBox="0 0 580 640" role="img" aria-label="장기판"></svg></div>
+  <div class="pbar" id="pBot"></div>
+  <div class="status"><span class="dot" id="sdot"></span><span id="stext">엔진을 불러오는 중…</span></div>
+  <div class="ctrl" style="margin-top:8px">
+    <button id="bUndo">무르기</button>
+    <button id="bPass">한수쉼</button>
+    <button id="bPrev" aria-label="이전 수">◀</button>
+    <button id="bNext" aria-label="다음 수">▶</button>
+    <button id="bFlip">판 뒤집기</button>
+    <button id="bHint" aria-pressed="true">힌트 켜짐</button>
+    <button id="bSnd" aria-pressed="true">소리 켜짐</button>
+    <button id="bResign" class="danger">기권</button>
+  </div>
+</section>
+<section>
+  <div class="panel" id="pGame"></div>
+  <div class="panel" id="pRank" hidden></div>
+  <div class="panel" id="pQuiz" hidden></div>
+  <div class="panel" id="pWatch" hidden></div>
+  <div class="panel" id="pWin">
+    <h2 id="wTitle">형세</h2>
+    <div class="win"><div class="c" id="wC" style="width:50%">초 50%</div><div class="h" id="wH" style="width:50%">50% 한</div></div>
+    <div class="sub" id="wSub">엔진 점수를 승률로 바꾼 추정치예요.</div>
+    <div class="sub" id="pts"></div>
+  </div>
+  <div class="panel" id="pBest"><h2>최고의 수</h2><div class="cands" id="cands"></div></div>
+  <div class="panel" id="pVerdict"><h2>방금 둔 수</h2><div id="verdict"></div></div>
+  <div class="panel" id="pReview"></div>
+  <div class="panel" id="pMoves">
+    <h2>수순과 형세 흐름</h2>
+    <div class="sub" style="display:flex;justify-content:space-between;margin:0"><span style="color:var(--cho)">▲ 초 유리</span><span>그래프를 누르면 그 수로 가요</span></div>
+    <svg id="graph" style="cursor:pointer" viewBox="0 0 400 70" preserveAspectRatio="none" aria-label="초 승률 흐름"></svg>
+    <div class="sub" style="margin:0;color:var(--han)">▼ 한 유리</div>
+    <div class="moves" id="moves"></div>
+  </div>
+  <div class="panel" id="pSolo" hidden>
+    <div id="weakBox"></div>
+    <h2 style="margin-top:16px">내 대국 기보</h2><div class="list" id="lGames" style="max-height:320px;overflow:auto"></div>
+    <h2>판 설정</h2>
+    <div class="grid2">
+      <label class="f">초 상차림<select id="sCho"></select></label>
+      <label class="f">한 상차림<select id="sHan"></select></label>
+      <label class="f">내 편 (복기 기준)<select id="sMe"><option>초</option><option>한</option></select></label>
+    </div>
+    <div class="ctrl" style="margin-top:12px"><button class="pri" id="bNew">새 판</button></div>
+    <details style="margin-top:12px"><summary>카카오 기보 붙여넣기 / 복사</summary>
+      <p class="sub">예) 79졸78 41병42 08마87 … 칸 번호는 가로줄+세로줄, 맨 아랫줄은 0이에요. <code>초차림:</code>, <code>한차림:</code>, <code>내편:</code> 줄이 있으면 그대로 써요. 중간 국면부터는 첫 줄에 <code>FEN: ...</code></p>
+      <textarea id="kibo" placeholder="79졸78 41병42 ..."></textarea>
+      <div class="ctrl" style="margin-top:8px"><button id="bLoad">이 기보 복기하기</button><button id="bCopy">지금 기보 복사</button></div>
+      <div class="err" id="kErr"></div>
+    </details>
+  </div>
+  <div class="panel">
+    <h2>분석 설정</h2>
+    <label class="f">분석 시간 (한 국면)<select id="sTime"><option value="800">0.8초</option><option value="1500" selected>1.5초</option><option value="3000">3초</option><option value="6000">6초</option></select></label>
+    <p class="sub">카카오 장기 규칙: 빅장 없음, 같은 수 반복 금지, 한은 덤 1.5점. 점수(차13 포7 마5 상3 사3 졸2)가 10점 이하인 쪽은 장군만 둘 수 있고 다른 수를 두면 점수패. 200수가 되면 점수가 높은 쪽 승리(그 수가 잡거나 장군이면 연장).</p>
+  </div>
+  <p class="note">엔진은 Fairy-Stockfish(GPL v3 오픈소스)를 브라우저용으로 빌드해 이 페이지 안에서만 돌아가요. 사람과 두는 실전 대국에는 쓰지 마세요.</p>
+</section>
+</main>
+</div>
+<div id="mebar" hidden></div>
+<div id="ov"></div>
+<nav role="tablist" aria-label="모드" id="bnav">
+  <button role="tab" id="tabAi" aria-selected="true"><span class="ni">對</span>대국</button>
+  <button role="tab" id="tabWatch" aria-selected="false" style="display:none"><span class="ni">觀</span>관전</button>
+  <button role="tab" id="tabSolo" aria-selected="false"><span class="ni">譜</span>기보·복기</button>
+  <button role="tab" id="tabQuiz" aria-selected="false"><span class="ni">學</span>아카데미</button>
+  <button role="tab" id="tabRank" aria-selected="false"><span class="ni">榜</span>랭킹</button>
+</nav>
+<script>window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
+<script src="fb.js"></script>
+<script>
+{
+const SETUP={'마상상마 (안상)':'nbbn','상마마상 (바깥상)':'bnnb','마상마상 (오른상)':'nbnb','상마상마 (왼상)':'bnbn'};
+const NAMES=Object.keys(SETUP);
+const FILES='abcdefghi';
+const HANJA={k:['楚','漢'],r:['車','車'],c:['包','包'],n:['馬','馬'],b:['象','象'],a:['士','士'],p:['卒','兵']};
+const KO={k:'궁',r:'차',c:'포',n:'마',b:'상',a:'사',p:'졸'};
+const $=id=>document.getElementById(id);
+const S=60,M=50;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+// ---------------- 급수
+const LVN=i=>i<18?`${18-i}급`:`${i-17}단`;
+const SKILL=[0,0,1,1,2,2,3,3,4,4,5,6,6,7,7,8,8,9,10,11,12,13,14,16,17,19,20];
+const DEPTH=[1,1,1,2,2,2,2,3,3,3,4,4,4,5,5,6,6,7,8,8,9,10,11,12,14,16,24];
+const NEED=r=>r<8?3:r<18?5:7;
+const TC={none:null,'10':[600,30,3],'5':[300,30,3],'3':[180,20,3]};
+const TCN={none:'시간 없음','10':'10분 + 30초 3회','5':'5분 + 30초 3회','3':'3분 + 20초 3회'};
+
+// ---------------- 상태
+const blank=()=>({cho:NAMES[0],han:NAMES[0],fen:null,moves:[],cur:0,flip:false,me:'초'});
+const EPOCH=2;// 전체 초기화 세대: 올리면 모든 기록을 새로 시작
+let st={epoch:EPOCH,stg:{},mode:'ai',snd:true,hint:true,wp:0,time:1500,rank:0,loss:0,games:[],g:null,snap:{},puz:[],quiz:null,...blank()};
+try{let s=JSON.parse(localStorage.getItem('janggi-board2')||localStorage.getItem('janggi-bak')||'null');if(s&&s.epoch!==EPOCH){localStorage.removeItem('janggi-board2');localStorage.removeItem('janggi-bak');localStorage.removeItem('janggi-board');window.__wiped=true;s=null}if(s&&Array.isArray(s.moves)){st=Object.assign(st,s);if(st.quiz&&st.quiz.stage!=null&&!st.quiz.kind)st.quiz.kind='stage'}
+  else if(!window.__wiped){const o=JSON.parse(localStorage.getItem('janggi-board')||'null');if(o&&Array.isArray(o.moves))st.snap.solo={cho:o.cho,han:o.han,fen:o.fen||null,moves:o.moves,cur:o.cur||0,flip:!!o.flip,me:o.me||'초'}}}catch(e){}
+for(const k of['cho','han'])if(!SETUP[st[k]])st[k]=NAMES[0];
+st.cur=Math.min(st.cur,st.moves.length);
+// 저장: 기기 localStorage + 계정 저장소(db). 아이폰 앱에서 localStorage가 지워져도 기록이 남도록.
+let rref=null,rready=false,rTimer=null,rBusy=false,rDirty=false,noDb=false,gDb=null,gUid=null;
+// 서버와 동기화가 끝나기 전 저장은 savedAt을 올리지 않음: 비어 있는 새 기기 상태가 서버 기록을 덮어쓰지 않게.
+const save=()=>{if(rready||noDb)st.savedAt=Date.now();try{localStorage.setItem('janggi-board2',JSON.stringify(st))}catch(e){}if(rready){rDirty=true;clearTimeout(rTimer);rTimer=setTimeout(pushRemote,1200)}if(st.nick)rkQueue()};
+function packSave(){let j=JSON.stringify(st);if(j.length>700000){const o=JSON.parse(j);(o.games||[]).slice(0,-10).forEach(g=>delete g.moves);o.puz=(o.puz||[]).slice(-150);j=JSON.stringify(o)}return j}
+async function pushRemote(){if(rBusy||!rref||!rDirty)return;rBusy=true;rDirty=false;try{await rref.set({savedAt:st.savedAt||Date.now(),json:packSave()})}catch(e){console.warn('save',e)}rBusy=false;if(rDirty)pushRemote()}
+// 두 기록 합치기: 대국·문제·스테이지는 합집합/최댓값, 급수·승포인트는 더 최근 쪽.
+function mergeSt(L,R){const newer=(R.savedAt||0)>=(L.savedAt||0)?R:L,o=Object.assign({},newer===R?L:R,newer);
+  const gm=new Map();for(const g of[...(R.games||[]),...(L.games||[])]){const k=g.gid||g.d;const p=gm.get(k);if(!p||(!p.moves&&g.moves)||(!p.rep&&g.rep))gm.set(k,g)}
+  o.games=[...gm.values()].sort((x,y)=>x.d-y.d).slice(-100);
+  const pm=new Map();for(const q of[...(R.puz||[]),...(L.puz||[])])if(!pm.has(q.fen))pm.set(q.fen,q);o.puz=[...pm.values()];
+  for(const k of['stg','stgE','openS']){const m=Object.assign({},R[k]||{});for(const[i,v]of Object.entries(L[k]||{}))m[i]=Math.max(m[i]||0,v);o[k]=m}
+  const b=Object.assign({},R.best||{});for(const[i,v]of Object.entries(L.best||{}))b[i]=Math.max(b[i]||0,v);o.best=b;
+  const dL=L.daily||{},dR=R.daily||{};o.daily=(dL.last||'')>(dR.last||'')?Object.assign({},dL):Object.assign({},dR);o.daily.best=Math.max(dL.best||0,dR.best||0);
+  o.savedAt=Math.max(L.savedAt||0,R.savedAt||0,1);return o}
+(async()=>{try{if(!window.claude||!window.claude.use){noDb=true;return}const db=await window.claude.use('db');const user=await window.claude.use('user');if(!db||!user){noDb=true;return}
+  const id=await user.id();if(!id){noDb=true;return}gDb=db;gUid=id;if(st.mode==='rank')renderRank();rref=db.doc('data/users/'+id+'/main');
+  let snap=await rref.get();for(let i=0;i<3&&!snap.exists&&snap.metadata&&snap.metadata.fromCache;i++){await sleep(2500);snap=await rref.get()}
+  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache){rref=null;noDb=true;return}
+  let changed=false;
+  if(snap.exists){const d=snap.data();let R=null;try{R=d.json?JSON.parse(d.json):null}catch(e){}
+    if(R&&R.epoch!==EPOCH){R=null;try{await db.doc('rank/'+id).delete()}catch(e){}}
+    if(R&&Array.isArray(R.moves)){R.savedAt=R.savedAt||d.savedAt||0;const keepUi={mode:st.mode,g:st.g,quiz:st.quiz,moves:st.moves,cur:st.cur,fen:st.fen,cho:st.cho,han:st.han,me:st.me,flip:st.flip,snap:st.snap};
+      const fresh=!st.savedAt&&!(st.games||[]).length;const m=mergeSt(st,R);if(!fresh)Object.assign(m,keepUi);
+      for(const k of Object.keys(st))if(!(k in m))delete st[k];Object.assign(st,m);changed=true;try{localStorage.setItem('janggi-board2',JSON.stringify(st))}catch(e){}
+      rulesCache.clear&&rulesCache.clear();sel=null;mineKey='';gameUiKey='';render();if(st.moves.length||st.fen)getRules(st.cur).then(()=>{render();pump()})}}
+  rready=true;if(!st.savedAt)st.savedAt=Date.now();rDirty=true;pushRemote();if(changed){toLobby();render()}nickGate()}catch(e){console.warn('db',e);noDb=true}})();
+// 만약을 위한 기기 백업(최근 상태 보관용, 덮어쓰기 전 항상 대국 수 비교)
+setInterval(()=>{try{const b=JSON.parse(localStorage.getItem('janggi-bak')||'null');if(!b||(st.games||[]).length>=(b.games||[]).length)localStorage.setItem('janggi-bak',JSON.stringify(st))}catch(e){}},60000);
+
+function backRank(c){return 'r'+c[0]+c[1]+'a1a'+c[2]+c[3]+'r'}
+function startFen(){if(st.fen)return st.fen;return backRank([...SETUP[st.han]].reverse().join(''))+'/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/'+backRank(SETUP[st.cho]).toUpperCase()+' w - - 0 1'}
+function parseFen(f){const b={};f.split(' ')[0].split('/').forEach((row,i)=>{let x=0;for(const ch of row.match(/\d+|./g)){if(/\d/.test(ch))x+=+ch;else{b[FILES[x]+(10-i)]=ch;x++}}});return b}
+const split=m=>{const r=m.match(/^([a-i])(10|[1-9])([a-i])(10|[1-9])$/);return r?[r[1]+r[2],r[3]+r[4]]:null};
+function boardAt(i){const b=parseFen(startFen());for(const m of st.moves.slice(0,i)){const[a,c]=split(m);if(a!==c){b[c]=b[a];delete b[a]}}return b}
+const sideAt=i=>(i%2===0)===(startFen().split(' ')[1]==='w')?'w':'b';
+const sideName=i=>sideAt(i)==='w'?'초':'한';
+const sqKor=sq=>{const col=FILES.indexOf(sq[0])+1,row=11-(+sq.slice(1));return `${row===10?0:row}${col}`};
+const korSq=t=>{let r=+t[0];r=r===0?10:r;return FILES[+t[1]-1]+(11-r)};
+function kor(b,m){const[a,c]=split(m);if(a===c)return '한수쉼';const p=b[a]||'?';let n=KO[p.toLowerCase()]||'?';if(p==='p')n='병';return sqKor(a)+n+sqKor(c)}
+const key=i=>startFen()+'|'+st.moves.slice(0,i).join(' ');
+const posCmd=i=>'position fen '+startFen()+(i?' moves '+st.moves.slice(0,i).join(' '):'');
+const PTS={r:13,c:7,n:5,b:3,a:3,p:2,k:0};
+function score(b,white){let t=0;for(const p of Object.values(b))if((p===p.toUpperCase())===white)t+=PTS[p.toLowerCase()];return t}
+const total=(b,white)=>score(b,white)+(white?0:1.5);
+const must=i=>total(boardAt(i),sideAt(i)==='w')<=10;
+function captured(i){const[f,t]=split(st.moves[i]);return f!==t&&!!boardAt(i)[t]}
+function limitEnd(i){if(i<200)return false;const r=rulesCache.get(key(i));return !!r&&!r.chk&&!captured(i-1)}
+function scoreLoss(i){if(i<1||!must(i-1))return false;const r=rulesCache.get(key(i));return !!r&&!r.chk}
+function isOver(i){const r=rulesCache.get(key(i));return !!r&&(!r.legal.size||scoreLoss(i)||limitEnd(i))}
+const winOf=c=>c.mate!=null?(c.mate>0?100:0):100/(1+Math.exp(-0.0055*c.cp));
+function endInfo(i){// 끝난 국면이면 {win:'초'|'한', why}
+  const r=rulesCache.get(key(i));if(!r)return null;const b=boardAt(i);const byPts=()=>total(b,true)>total(b,false)?'초':'한';
+  if(limitEnd(i))return{win:byPts(),why:'200수 점수 판정'};
+  if(scoreLoss(i))return{win:sideName(i),why:'점수패 (10점 이하에서 장군이 아닌 수)'};
+  if(!r.legal.size)return r.chk?{win:sideName(i-1+2),why:'외통'}:{win:byPts(),why:'점수 판정'};
+  return null}
+
+// ---------------- 엔진 워커
+function Eng(asm){this.n=0;this.cb={};this.w=new Worker('engine.js'+(asm?'?asm':''));this.ready=new Promise((res,rej)=>{this.w.onmessage=e=>{const d=e.data;if(d.ready){this.asm=d.asm;res()}else if(d.fatal){rej(d.fatal)}else if(this.cb[d.id]){this.cb[d.id](d.lines||[]);delete this.cb[d.id]}};this.w.onerror=e=>{e.preventDefault();rej(e.message||'worker error')}})}
+Eng.prototype.call=function(cmds){const id=++this.n;return new Promise(r=>{this.cb[id]=r;this.w.postMessage({id,cmds})})};
+async function makeEng(){try{const e=new Eng(false);await e.ready;return e}catch(err){const e=new Eng(true);await e.ready;return e}}
+let rules,brain,slow=false;
+
+const rulesCache=new Map();
+async function getRules(i){const k=key(i);if(rulesCache.has(k))return rulesCache.get(k);
+  const fen0=startFen(),mv=st.moves.slice(0,i);const pc='position fen '+fen0+(i?' moves '+mv.join(' '):'');
+  const L=await rules.call([pc,'go perft 1','d']);
+  const legal=new Set(L.filter(l=>/^[a-i]\d+[a-i]\d+:/.test(l)).map(l=>l.split(':')[0]));
+  const chk=L.some(l=>/^Checkers:\s*\S/.test(l));const fl=L.find(l=>l.startsWith('Fen:'));
+  const r={legal,chk,checks:null,fen:fl?fl.slice(4).trim():null};
+  if(must(i)&&legal.size){const ms=[...legal];const out=await rules.call(ms.flatMap(m=>[pc+(i?' ':' moves ')+m,'d']));
+    const flags=[];for(const l of out){if(l.startsWith('Fen:'))flags.push(false);else if(/^Checkers:\s*\S/.test(l))flags[flags.length-1]=true}
+    r.checks=new Set(ms.filter((m,j)=>flags[j]))}
+  rulesCache.set(k,r);return r}
+
+// ---------------- 분석과 AI
+const ana=new Map();
+function parseInfo(L){const by={};let best=null;for(const l of L){if(l.startsWith('bestmove'))best=l.split(' ')[1];
+  if(!l.startsWith('info')||l.indexOf(' pv ')<0)continue;const k=+(l.match(/ multipv (\d+)/)||[0,1])[1];
+  const s=l.match(/score (cp|mate) (-?\d+)/);if(!s)continue;const d=+(l.match(/ depth (\d+)/)||[0,0])[1];
+  by[k]={cp:s[1]==='cp'?+s[2]:(+s[2]>0?10000:-10000),mate:s[1]==='mate'?+s[2]:null,pv:l.split(' pv ')[1].trim().split(/\s+/),depth:d}}
+  if(best==='(none)'||!best)return [];return Object.keys(by).sort((a,b)=>a-b).map(k=>by[k])}
+let busy=false,aiThinking=false;
+const gameOn=()=>st.mode==='ai'&&st.g&&!st.g.res;
+const myTurnNow=()=>gameOn()&&sideName(st.moves.length)===st.me;
+function aiTurn(){return gameOn()&&st.cur===st.moves.length&&sideName(st.moves.length)!==st.me}
+async function pump(){if(busy||!brain)return;
+  const n=st.moves.length;
+  if(aiTurn()&&!aiThinking){await getRules(n);if(n)await getRules(n-1);
+    if(isOver(n)){checkEnd();return}
+    const g=st.g,lv=g.lv,gid=g.id;busy=true;aiThinking=true;render();const t0=Date.now();
+    const L=await brain.call(['setoption name MultiPV value 1',`setoption name Skill Level value ${SKILL[lv]}`,posCmd(n),`go depth ${DEPTH[lv]} movetime ${lv<18?500:800+(lv-18)*250}`,'setoption name Skill Level value 20','setoption name MultiPV value 3']);
+    busy=false;pump();
+    let think=n<8?rnd(700,2000):rnd(1500,5500);const c=g.clk&&g.clk[sideAt(n)];if(c&&c.byo)think=Math.min(think,c.t*1000*0.5);
+    const left=think-(Date.now()-t0);if(left>0)await sleep(left);
+    aiThinking=false;
+    if(!(st.g&&st.g.id===gid&&!st.g.res&&st.mode==='ai'&&st.moves.length===n)){render();return pump()}
+    const info=parseInfo(L)[0];const bm=(L.find(l=>l.startsWith('bestmove'))||'').split(' ')[1];
+    if(info&&lv>=6&&n>20&&(info.mate!=null&&info.mate<0||info.cp<-1500)){g.bad=(g.bad||0)+1;if(g.bad>=2){finish(st.me,'AI 기권');return}}else g.bad=0;
+    if(bm&&bm!=='(none)'){await doMove(bm)}else{render()}
+    return pump()}
+  const order=[st.cur,n];for(let i=n;i>=0;i--)order.push(i);
+  if(st.mode==='quiz'&&st.quiz&&!st.quiz.done)order.splice(2);
+  const i=order.find(j=>!ana.has(key(j)));if(i==null)return;
+  const k=key(i);const r=await getRules(i);if(i)await getRules(i-1);
+  if(isOver(i)){ana.set(k,{cands:[],over:true});render();return pump()}
+  if(r.checks&&!r.checks.size){ana.set(k,{cands:[],doomed:true});render();return pump()}
+  const sm=r.checks?' searchmoves '+[...r.checks].join(' '):'';
+  busy=true;const L=await brain.call([posCmd(i),`go movetime ${slow?st.time*2:st.time}${sm}`]);busy=false;
+  ana.set(k,{cands:parseInfo(L)});render();pump()}
+
+// ---------------- 판정
+const JUDGE=[['최선',0],['좋은 수',1],['아쉬움 ?!',2],['실수 ?',3],['악수 ??',4]];
+function judgeMove(i){
+  const a=ana.get(key(i)),b=ana.get(key(i+1));
+  if(a&&a.doomed)return{j:4,bw:0,mw:0,best:null,pv:[],sl:true};
+  if(a&&a.cands.length&&scoreLoss(i+1))return{j:4,bw:winOf(a.cands[0]),mw:0,best:a.cands[0].pv[0],pv:a.cands[0].pv,sl:true};
+  if(!a||!a.cands.length)return null;
+  const m=st.moves[i],best=a.cands[0],bw=winOf(best);let mw;
+  const hit=a.cands.find(c=>c.pv[0]===m);
+  if(hit)mw=winOf(hit);else if(b)mw=b.over||!b.cands.length?(b.doomed?100:(endInfo(i+1)||{}).win===sideName(i)?100:0):100-winOf(b.cands[0]);else return null;
+  const drop=best.pv[0]===m?0:Math.max(0,bw-mw);
+  const j=best.pv[0]===m?0:drop>=20?4:drop>=10?3:drop>=4?2:1;
+  return{j,bw,mw,best:best.pv[0],pv:best.pv,drop}}
+function review(side){// side: '초'|'한'
+  let n=0,hit=0,sum=0,c=[0,0,0,0,0],items=[];
+  st.moves.forEach((m,i)=>{if(sideName(i)!==side)return;const jd=judgeMove(i);if(!jd)return;n++;if(jd.j===0)hit++;sum+=jd.drop||0;c[jd.j]++;if(jd.j>=2)items.push({i,jd})});
+  return{n,hit,avg:n?sum/n:0,c,items,total:st.moves.filter((m,i)=>sideName(i)===side).length}}
+
+// ---------------- 소리와 연출
+let actx=null;
+function tone(f,t0,d,type='sine',v=.2){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t0+d);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t0);o.stop(actx.currentTime+t0+d+.02)}
+function knock(v=.5){const n=actx.createBufferSource(),b=actx.createBuffer(1,actx.sampleRate*.08,actx.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,4);n.buffer=b;const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=1.2;const g=actx.createGain();g.gain.value=v;n.connect(f).connect(g).connect(actx.destination);n.start();tone(180,0,.09,'sine',.25)}
+function snd(kind){if(!st.snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  if(kind==='move')knock(.55);else if(kind==='cap'){knock(.8);tone(120,0,.15,'triangle',.25)}
+  else if(kind==='check'){knock(.7);tone(660,.05,.18,'square',.08);tone(880,.2,.25,'square',.08)}
+  else if(kind==='start'){[523,659,784].forEach((f,k)=>tone(f,k*.12,.3,'triangle',.15))}
+  else if(kind==='win'){[523,659,784,1047].forEach((f,k)=>tone(f,k*.14,.45,'triangle',.18))}
+  else if(kind==='lose'){[392,330,262].forEach((f,k)=>tone(f,k*.2,.5,'sine',.18))}
+  else if(kind==='up'){[659,784,988,1319].forEach((f,k)=>tone(f,k*.1,.5,'triangle',.18))}
+  else if(kind==='tick')tone(1200,0,.05,'square',.05)}catch(e){}}
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running'){actx.resume();const b=actx.createBuffer(1,1,22050),n=actx.createBufferSource();n.buffer=b;n.connect(actx.destination);n.start(0)}}catch(e){}}
+for(const ev of['pointerdown','touchend','keydown'])document.addEventListener(ev,unlockAudio,{passive:true});
+let ovTimer=null;
+function overlay(html,ms){const o=$('ov');clearTimeout(ovTimer);o.className=html?'show':'';o.innerHTML=html||'';if(ms)ovTimer=setTimeout(()=>{o.className='';o.innerHTML=''},ms)}
+function shout(t){const o=$('ov');if(o.className==='show')return;clearTimeout(ovTimer);o.className='';o.innerHTML=`<div class="shout">${t}</div>`;ovTimer=setTimeout(()=>{if(!o.className)o.innerHTML=''},1000)}
+const NA=['한강','북악','청계','달빛','차포','마상','궁성','새벽','노을','은하','소나무','바람','돌담','장터','강물','무쇠','번개','고요한','느긋한','날쌘'];
+const NB=['고수','장군','포수','기사','도사','나그네','여우','호랑이','곰','사범','훈장','아재','청년','할배','소년','대장'];
+const AVC=['#7b3f12','#1f4f8a','#5b2a86','#2f6b3a','#8a1f3d','#a0522d','#36454f'];
+function nick(){const a=NA[Math.floor(Math.random()*NA.length)],b=NB[Math.floor(Math.random()*NB.length)];return a+b+(Math.random()<.5?Math.floor(Math.random()*99+1):'')}
+const WN=['한강고수','북악사범','청계도사','달빛기사','차포대장','궁성훈장','새벽장군','노을여우','은하포수','소나무곰','바람나그네','돌담할배','장터호랑이','무쇠청년','번개기사','고요한사범'];
+const WATCH=[];NAMES.forEach((c,a)=>NAMES.forEach((h,b)=>WATCH.push({cho:c,han:h,a:WN[(a*4+b)%16],b:WN[(a*4+b+7)%16],ca:AVC[(a+b)%7],cb:AVC[(a+b+3)%7]})));
+const avatar=(name,c,cls='av')=>`<span class="${cls}" style="background:${c}">${esc(name[0])}</span>`;
+
+// ---------------- 그리기
+const px=sq=>{let c=FILES.indexOf(sq[0]),r=10-(+sq.slice(1));if(st.flip){c=8-c;r=9-r}return[M+c*S,M+r*S]};
+let sel=null,anim=null;
+function showHints(){if(st.mode==='quiz')return !!(st.quiz&&st.quiz.done);return st.hint}
+function drawBoard(){const svg=$('board');const i=st.cur;const b=boardAt(i);const r=rulesCache.get(key(i));const a=ana.get(key(i));
+  let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f4fd1"/></marker>
+  <linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--wood)"/><stop offset="1" style="stop-color:var(--wood2)"/></linearGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.22" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.2  0 0 0 0 0.07  0 0 0 0.55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <radialGradient id="pw" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#f1e2bf"/><stop offset="1" stop-color="#d9c297"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#2a1606" flood-opacity=".55"/></filter></defs>
+  <rect width="580" height="640" rx="10" fill="url(#wd)"/><rect width="580" height="640" rx="10" fill="#000" filter="url(#grain)" opacity=".55"/>
+  <rect x="6" y="6" width="568" height="628" rx="8" fill="none" stroke="#00000022" stroke-width="3"/>`;
+  const L=(x1,y1,x2,y2,w=1.6)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5a3a17" stroke-width="${w}"/>`;
+  for(let r=0;r<10;r++)h+=L(M,M+r*S,M+8*S,M+r*S);for(let c=0;c<9;c++)h+=L(M+c*S,M,M+c*S,M+9*S);
+  for(const t of[0,7]){h+=L(M+3*S,M+t*S,M+5*S,M+(t+2)*S)+L(M+5*S,M+t*S,M+3*S,M+(t+2)*S)}
+  h+=`<rect x="${M-5}" y="${M-5}" width="${8*S+10}" height="${9*S+10}" fill="none" stroke="#5a3a17" stroke-width="3"/>`;
+  for(let rr=0;rr<10;rr++){const[,y]=px('a'+(10-rr));h+=`<text x="16" y="${y+5}" font-size="14" fill="#5a3a17" text-anchor="middle">${rr===9?0:rr+1}</text>`}
+  for(let c=0;c<9;c++){const[x]=px(FILES[c]+'1');h+=`<text x="${x}" y="628" font-size="14" fill="#5a3a17" text-anchor="middle">${c+1}</text>`}
+  // 마지막 수: 출발 칸은 작은 금색 점선 원, 도착 기물은 금색 테두리
+  let lastTo=null;if(i>0&&st.moves[i-1]){const[f,t]=split(st.moves[i-1]);if(f!==t){lastTo=t;const[x,y]=px(f);h+=`<circle cx="${x}" cy="${y}" r="14" fill="#f0b42955" stroke="#f0b429" stroke-width="3" stroke-dasharray="5 4"/>`}}
+  {const q=st.quiz;if(st.mode==='quiz'&&q&&q.hintSq&&!q.solved){const[x,y]=px(q.hintSq);h+=`<circle cx="${x}" cy="${y}" r="33" fill="#ffd76a55" stroke="#e0ad4c" stroke-width="5"/>`}}
+  if(sel&&r){const[x,y]=px(sel);h+=`<circle cx="${x}" cy="${y}" r="31" fill="none" stroke="#1f4fd1" stroke-width="4"/>`;
+    for(const m of r.legal){const[f,t]=split(m);if(f===sel&&t!==f){const[x2,y2]=px(t);h+=b[t]?`<circle cx="${x2}" cy="${y2}" r="29" fill="none" stroke="#1f4fd1" stroke-width="4" stroke-dasharray="6 4"/>`:`<circle cx="${x2}" cy="${y2}" r="9" fill="#1f4fd1" opacity=".75"/>`}}}
+  for(const[q,p]of Object.entries(b)){const[x,y]=px(q);const lo=p.toLowerCase(),han=p===lo;const rad=lo==='k'?28:(lo==='a'||lo==='p')?19:24;
+    const col=han?'#c1272d':'#1d4fa0';const pts=[];for(let k=0;k<8;k++){const ang=Math.PI/8+k*Math.PI/4;pts.push((x+rad*Math.cos(ang)).toFixed(1)+','+(y+rad*Math.sin(ang)).toFixed(1))}
+    const chk=r&&r.chk&&lo==='k'&&((sideAt(i)==='w')!==han);
+    const inner=[];for(let k=0;k<8;k++){const ang=Math.PI/8+k*Math.PI/4;inner.push((x+(rad-4.5)*Math.cos(ang)).toFixed(1)+','+(y+(rad-4.5)*Math.sin(ang)).toFixed(1))}
+    const an=anim&&anim.to===q&&anim.i===i?` style="transform:translate(${anim.dx}px,${anim.dy}px);transition:none" id="anim"`:'';
+    h+=`<g class="pc"${an}><polygon points="${pts.join(' ')}" fill="url(#pw)" stroke="${chk?'#ff2d2d':'#8a6a3a'}" stroke-width="${chk?5:1.5}" filter="url(#sh)"/><polygon points="${inner.join(' ')}" fill="none" stroke="${col}" stroke-width="1.6" opacity=".8"/><text x="${x}" y="${y+rad*0.36}" font-family="Noto Serif KR,serif" font-weight="900" font-size="${rad*1.05}" fill="${col}" text-anchor="middle" style="paint-order:stroke" stroke="#fff8" stroke-width="1">${HANJA[lo][han?1:0]}</text></g>`}
+  if(lastTo){const[x,y]=px(lastTo);const lo=(b[lastTo]||'').toLowerCase();const rr=(lo==='k'?28:(lo==='a'||lo==='p')?19:24)+6;h+=`<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="#f0b429" stroke-width="4" opacity=".95"/>`}
+  const arrowOk=showHints()&&!(aiThinking&&st.cur===st.moves.length);
+  if(arrowOk&&a&&a.cands.length){const[f,t]=split(a.cands[0].pv[0]);if(f!==t){const[x1,y1]=px(f),[x2,y2]=px(t);const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);
+      h+=`<line x1="${x1+dx/d*20}" y1="${y1+dy/d*20}" x2="${x2-dx/d*16}" y2="${y2-dy/d*16}" stroke="#1f4fd1" stroke-width="9" stroke-linecap="round" opacity=".8" marker-end="url(#ah)"/>`}}
+  h+=quizArrows();svg.innerHTML=h;const ag=document.getElementById('anim');if(ag){anim=null;ag.getBoundingClientRect();requestAnimationFrame(()=>{ag.style.transition='';ag.style.transform=''})}}
+function pvText(b0,pv,n,skip=0){const b=Object.assign({},b0);const out=[];for(const[k,m]of pv.slice(0,n+skip).entries()){if(k>=skip)out.push(kor(b,m));const[f,t]=split(m);if(f!==t){b[t]=b[f];delete b[f]}}return out.join(' ')}
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function clockText(side){const g=st.g;if(!g||!g.clk)return '';const c=g.clk[side];return c.byo?`초읽기 ${Math.ceil(c.t)} · ${c.p}회`:fmt(c.t)}
+function drawBars(){const top=$('pTop'),bot=$('pBot');
+  if(st.mode==='quiz'){top.hidden=bot.hidden=true;return}top.hidden=bot.hidden=false;
+  const bottomSide=st.flip?'b':'w',topSide=st.flip?'w':'b';const n=st.moves.length;const toMove=sideAt(n);
+  const bar=(side,el)=>{const name=side==='w'?'초':'한';let who,clk='';
+    let av='';
+    if(st.mode==='ai'&&st.g){const mine=name===st.me;const o=st.g.opp||{name:'AI',c:'#555'};who=mine?`나 · ${LVN(st.rank)}`:`${o.name} · ${LVN(st.g.lv)}`;av=mine?avatar('나','#3b2712'):avatar(o.name,o.c);if(st.g.clk)clk=`<span class="clk${st.g.clk[side].byo&&st.g.clk[side].t<10?' low':''}">${clockText(side)}</span>`;else if(!mine&&aiThinking)clk='<span class="clk">생각 중…</span>'}
+    else if(st.mode==='watch'&&st.w){const w=WATCH[st.w.k];const nm=side==='w'?w.a:w.b;who=`${nm} · 9단`;av=avatar(nm,side==='w'?w.ca:w.cb)}
+    else who=name;
+    el.className='pbar'+(gameOn()&&toMove===side?' on':'');el.innerHTML=`<span class="who">${av}<span class="dot" style="background:${side==='w'?'var(--cho)':'var(--han)'}"></span>${esc(who)}${av&&name!==st.me?' <span class="chip">AI</span>':''}</span><span class="chip" style="font-size:13px">${total(boardAt(st.cur),side==='w').toFixed(1)}점</span>${clk}`};
+  bar(topSide,top);bar(bottomSide,bot)}
+
+let watchMore=false;
+function renderLobby(){const lob=st.mode==='ai'&&(st.inLobby!==false||!st.g)&&!gameOn();
+  $('lobby').hidden=!lob;$('game').hidden=lob;$('mebar').hidden=!lob;if(!lob)return;
+  const cur=st.games.filter(x=>x.d>=(st.rkSince||0)&&x.rank===st.rank&&!x.hint),w=cur.filter(x=>x.win).length;const all=st.games.filter(x=>!x.hint),aw=all.filter(x=>x.win).length;const need=NEED(st.rank);
+  $('lHint').checked=!!st.preHint;$('lHintTx').textContent=st.preHint?'· 연습 대국, 전적·승포인트 미반영':'· 꺼짐: 전적·승포인트 반영';
+  $('mebar').innerHTML=`${avatar('나','#3b2712')}<div><b>${LVN(st.rank)} 나</b><div class="sub" style="margin:0">현급수 ${w}승 ${cur.length-w}패 · 총 ${aw}승 ${all.length-aw}패 · 승포인트 <b>${st.wp}/${need}</b> ${'●'.repeat(Math.max(0,st.wp))}${'○'.repeat(Math.max(0,need-Math.max(0,st.wp)))}</div></div>`;
+  $('lWatch').innerHTML=WATCH.slice(0,watchMore?WATCH.length:4).map((w,k)=>`<button class="item" data-w="${k}"><span><span style="color:var(--cho)">楚</span> 9단 ${esc(w.a)} <span class="sub">${w.cho.split(' ')[0]}</span><br><span style="color:var(--han)">漢</span> 9단 ${esc(w.b)} <span class="sub">${w.han.split(' ')[0]}</span></span><span class="sub">관전 ▸</span></button>`).join('');
+  $('lWatch').insertAdjacentHTML('beforeend',`<button class="item" id="wMore" style="justify-content:center"><span class="sub">${watchMore?'접기 ▲':`더보기 (${WATCH.length-4}개) ▼`}</span></button>`);$('wMore').onclick=()=>{watchMore=!watchMore;render()};
+  $('lWatch').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>openWatch(+b.dataset.w));}
+let mineKey='';
+function renderMine(){if(st.mode!=='solo')return;const k=JSON.stringify([st.games.map(x=>x.d+(x.rep?'r':'')),st.puz.length,st.puz.filter(p=>p.ok).length]);if(k===mineKey)return;mineKey=k;$('weakBox').innerHTML=weakHtml();bindWeak();
+  const G=st.games.slice().reverse().slice(0,30);
+  $('lGames').innerHTML=G.length?G.map((x,k)=>`<button class="item" data-g="${st.games.length-1-k}"${x.moves?'':' disabled'}><span><b style="color:${x.win?'var(--cho)':'var(--han)'}">${x.win?'승':'패'}</b> ${esc(x.opp||'AI')} · ${LVN(x.lv)}<div class="sub">${esc(x.why)} · ${new Date(x.d).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})} ${new Date(x.d).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}${x.hint?' · 연습(힌트)':''}</div></span><span class="sub">${x.moves?'복기 ▸':''}</span></button>`).join(''):'<p class="sub">아직 둔 판이 없어요. 대국 탭에서 둔 판이 여기에 쌓여요. 누르면 바로 복기해요.</p>';
+  $('lGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openReview(st.games[+b.dataset.g]))}
+let watchTimer=null;
+function openWatch(k){const w=WATCH[k];setMode('watch');Object.assign(st,{cho:w.cho,han:w.han,fen:null,moves:[],cur:0,flip:false,me:'초'});st.w={k,play:true,speed:st.w&&st.w.speed||1500};clearTimeout(watchTimer);watchTimer=null;save();render();$('app').scrollTo(0,0);if(brain)getRules(0).then(()=>{render();pump()})}
+function renderWatch(){const el=$('pWatch');if(st.mode!=='watch'||!st.w){return}const w=WATCH[st.w.k];const n=st.moves.length;const over=isOver(n);
+  const k='w|'+st.w.k+'|'+st.w.play+'|'+st.w.speed+'|'+over+'|'+(st.cur===n);if(el.dataset.k===k)return;el.dataset.k=k;
+  el.innerHTML=`<h2>관심 대국</h2><p><b style="color:var(--cho)">楚 9단 ${esc(w.a)}</b> ${w.cho.split(' ')[0]}<br><b style="color:var(--han)">漢 9단 ${esc(w.b)}</b> ${w.han.split(' ')[0]}</p>
+  <div class="ctrl" style="margin-top:8px"><button class="pri" id="wPlay"${over?' disabled':''}>${st.w.play?'❚❚ 일시정지':'▶ 진행'}</button>
+  <select id="wSpeed" aria-label="속도"><option value="3000">느리게</option><option value="1500">보통</option><option value="700">빠르게</option></select>
+  <button id="wStart">처음부터</button><button id="wList">목록으로</button></div>
+  <p class="sub">◀ ▶ 버튼이나 수순을 눌러 지나간 장면을 되돌려 볼 수 있어요. 되돌리면 잠시 멈추고, 진행을 누르면 마지막 장면에서 이어서 둬요. 화살표와 최고의 수는 다음 수를 미리 보여 주니, 혼자 생각해 보려면 힌트를 꺼 두세요.</p>`;
+  $('wSpeed').value=st.w.speed;
+  $('wPlay').onclick=()=>{st.w.play=!st.w.play;if(st.w.play)st.cur=st.moves.length;save();render();pump()};
+  $('wSpeed').onchange=e=>{st.w.speed=+e.target.value;save()};
+  $('wStart').onclick=()=>{st.w.play=false;st.cur=0;save();render();pump()};
+  $('wList').onclick=()=>{setMode('ai');st.inLobby=true;save();render()}}
+function watchTick(){if(st.mode!=='watch'||!st.w||!st.w.play||watchTimer)return;const n=st.moves.length;if(st.cur!==n||isOver(n))return;const a=ana.get(key(n));if(!a||!a.cands.length)return;
+  const fen0=key(n);watchTimer=setTimeout(()=>{watchTimer=null;if(st.mode!=='watch'||!st.w.play||key(st.moves.length)!==fen0||st.cur!==st.moves.length)return;
+    const bw=winOf(a.cands[0]);const ok=a.cands.filter(c=>bw-winOf(c)<=2);const c=ok[Math.floor(Math.random()*ok.length)];doMove(c.pv[0])},st.w.speed)}
+function openReview(gm){if(!gm||!gm.moves)return;setMode('solo');Object.assign(st,{cho:gm.cho,han:gm.han,fen:null,moves:gm.moves.slice(),cur:gm.moves.length,me:gm.me,flip:gm.me==='한'});revKey='';syncSolo();save();render();$('app').scrollTo(0,0);if(brain)getRules(st.cur).then(()=>{render();pump()})}
+function render(){renderLobby();$('boardSec').style.display=st.mode==='quiz'&&!st.quiz?'none':'';renderMine();drawBoard();drawBars();const i=st.cur,n=st.moves.length;const a=ana.get(key(i));const r=rulesCache.get(key(i));const b=boardAt(i);
+  const side=sideName(i),mode=st.mode,g=st.g;
+  // 상태줄
+  const end=r?endInfo(i):null;let txt;
+  if(!brain)txt='엔진을 불러오는 중…';
+  else if(mode==='ai'&&g&&g.res&&i===n)txt=`<b>${g.res.win} 승리</b> · ${esc(g.res.why)}`;
+  else if(end)txt=`<b>${end.win} 승리</b> · ${end.why}`;
+  else if(aiThinking)txt='AI가 생각 중…';
+  else txt=`${i+1}수째 · <b>${side}</b> 차례${r&&r.chk?' · <b style="color:var(--bad)">장군!</b>':''}${must(i)?` · <b style="color:var(--warn)">${side} 10점 이하: 장군만 둘 수 있어요</b>`:''}${i<n?` · ${n}수 중 ${i}수까지 보는 중`:''}`;
+  $('sdot').style.background=side==='초'?'var(--cho)':'var(--han)';$('stext').innerHTML=txt;
+  if(gameOn()&&st.hint&&myTurnNow())g.hinted=true;
+  const hideLive=mode==='ai'&&gameOn()&&!st.hint;const quizHide=mode==='quiz'&&!(st.quiz&&st.quiz.done);
+  $('pWin').hidden=hideLive||quizHide;$('pBest').hidden=hideLive||quizHide;$('pVerdict').hidden=hideLive||mode==='quiz';
+  $('pMoves').hidden=mode==='quiz';$('pSolo').hidden=mode!=='solo';$('pGame').hidden=mode!=='ai';$('pQuiz').hidden=mode!=='quiz';$('pWatch').hidden=mode!=='watch';
+  // 승률
+  if(!a)$('wTitle').textContent='형세 · 분석 중…';
+  if(a){let cw;if(!a.cands.length){const e=endInfo(i);cw=e?(e.win==='초'?100:0):a.doomed?(side==='초'?0:100):50}else{const w=winOf(a.cands[0]);cw=side==='초'?w:100-w}
+    $('wTitle').textContent='형세 · '+fsLabel(cw);$('wC').style.width=cw+'%';$('wH').style.width=(100-cw)+'%';$('wC').textContent=`초 ${cw.toFixed(0)}%`;$('wH').textContent=`${(100-cw).toFixed(0)}% 한`;
+    const c0=a.cands[0];$('wSub').textContent=c0?(c0.mate!=null?`${c0.mate>0?side:(side==='초'?'한':'초')} 외통까지 ${2*Math.abs(c0.mate)-1}수 · 깊이 ${c0.depth}`:`점수 ${(c0.cp/100*(side==='초'?1:-1)).toFixed(1)} (초 기준, 1.0 ≈ 졸 하나) · 깊이 ${c0.depth}`):(a.doomed?`${side}는 장군할 수 있는 수가 없어 다음 수에 점수패예요.`:'판이 끝났어요.')}
+  $('pts').textContent=`점수 · 초 ${total(b,true)}점 · 한 ${total(b,false)}점 (덤 1.5 포함)${i>=180&&i<200?` · 200수까지 ${200-i}수`:''}`;
+  // 최고의 수
+  if(!showHints())$('cands').innerHTML='<div class="sub">힌트가 꺼져 있어요.</div>';
+  else if(!a)$('cands').innerHTML='<div class="sub">분석 중…</div>';
+  else if(!a.cands.length)$('cands').innerHTML=`<div class="sub">${a.doomed?'장군할 수 있는 수가 없어서 어떤 수를 둬도 점수패예요.':'둘 수 있는 수가 없어요.'}</div>`;
+  else $('cands').innerHTML=a.cands.map((c,k)=>`<div class="cand${k?'':' top'}"><span><b>${kor(b,c.pv[0])}</b> <span class="sub">${c.pv.length>1?'→ '+pvText(b,c.pv,4,1):''}</span></span><b>${winOf(c).toFixed(0)}%</b></div>`).join('');
+  // 방금 둔 수
+  if(i===0)$('verdict').innerHTML='<span class="sub">수를 두면 판정이 나와요.</span>';
+  else $('verdict').innerHTML=verdictHtml(i-1);
+  // 수순
+  const bb=parseFen(startFen());let html='';
+  st.moves.forEach((m,k)=>{const jd=judgeMove(k);const t=kor(bb,m);const[f,to]=split(m);if(f!==to){bb[to]=bb[f];delete bb[f]}
+    html+=`<button class="mv${k+1===i?' cur':''}${jd&&jd.j>=2?' j'+jd.j:''}" data-k="${k+1}"><i>${k+1}</i>${t}${jd&&jd.j>=2?' '+JUDGE[jd.j][0].split(' ')[1]:''}</button>`});
+  $('moves').innerHTML=html||'<span class="sub">아직 둔 수가 없어요.</span>';
+  drawGraph();
+  // 버튼
+  const live=gameOn();
+  $('bUndo').hidden=mode!=='solo';$('bUndo').disabled=!n;
+  $('bPrev').disabled=!i||(live);$('bNext').disabled=i>=n||live;
+  $('bPass').disabled=!(r&&canPass(r,b,i))||!canPlay();
+  $('bSnd').textContent=st.snd?'소리 켜짐':'소리 꺼짐';$('bSnd').setAttribute('aria-pressed',st.snd);$('bHint').hidden=mode==='quiz'||(gameOn()&&!st.hint);$('bHint').textContent=st.hint?'힌트 켜짐':'힌트 꺼짐';$('bHint').setAttribute('aria-pressed',st.hint);
+  $('bResign').hidden=!live;
+  document.body.classList.toggle('rk',mode==='rank');for(const[t,m]of[['tabAi','ai'],['tabWatch','watch'],['tabSolo','solo'],['tabQuiz','quiz'],['tabRank','rank']])$(t).setAttribute('aria-selected',mode===m||(t==='tabAi'&&mode==='watch'));
+  renderGame();renderReview();renderQuiz();renderWatch();watchTick()}
+function verdictHtml(k){const pb=boardAt(k);const jd=judgeMove(k);const played=kor(pb,st.moves[k]);const who=sideName(k);
+  if(!jd)return `<b>${who} ${played}</b> <span class="sub">판정 계산 중…</span>`;
+  const[t,cls]=JUDGE[jd.j];let h=`<b>${who} ${played}</b><span class="tag t${cls}">${t}</span><div class="sub">${who} 승률 ${jd.bw.toFixed(0)}% → ${jd.mw.toFixed(0)}%</div>`;
+  if(jd.sl)h+=`<div class="sub" style="color:var(--bad)">10점 이하에서 장군이 아닌 수라 점수패예요.</div>`;
+  if(jd.j>=2&&jd.best)h+=`<div style="margin-top:6px">더 좋았던 수: <b>${kor(pb,jd.best)}</b> (승률 ${jd.bw.toFixed(0)}%)<div class="sub">이어지는 수순: ${pvText(pb,jd.pv,6)}</div></div>`;
+  return h}
+function canPass(r,b,i){const k=sideAt(i)==='w'?'K':'k';const q=Object.keys(b).find(s=>b[s]===k);return q&&r.legal.has(q+q)}
+const fsLabel=cw=>cw>=85?'초 크게 유리':cw>=65?'초 유리':cw>=55?'초 약간 유리':cw>45?'비슷':cw>35?'한 약간 유리':cw>15?'한 유리':'한 크게 유리';
+function drawGraph(){const n=st.moves.length;let pts=[];for(let i=0;i<=n;i++){const a=ana.get(key(i));if(!a)continue;let cw;if(!a.cands.length){const e=endInfo(i);cw=e?(e.win==='초'?100:0):50}else{const w=winOf(a.cands[0]);cw=sideAt(i)==='w'?w:100-w}pts.push([n?i/n*400:200,70-cw*0.7])}
+  let h=`<rect width="400" height="35" fill="var(--cho)" opacity=".10"/><rect y="35" width="400" height="35" fill="var(--han)" opacity=".10"/><line x1="0" y1="35" x2="400" y2="35" stroke="var(--line)"/>`;
+  if(pts.length>1)h+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  if(n){const x=st.cur/n*400;h+=`<line x1="${x}" y1="0" x2="${x}" y2="70" stroke="#1f4fd1" stroke-width="2" vector-effect="non-scaling-stroke"/>`}
+  $('graph').innerHTML=h}
+
+// ---------------- 급수전 패널
+let gameUiKey='';
+function renderGame(){if(st.mode!=='ai')return;const g=st.g;const el=$('pGame');let h,k;
+  if(!g)return;
+  if(g.res){const res=g.res;k='res|'+g.id+(g.note||'');if(k===gameUiKey)return;gameUiKey=k;
+    el.innerHTML=`<h2>대국 결과</h2><p class="big">${res.win===st.me?'승리!':'패배'}</p><p class="sub">${esc(res.why)} · ${esc(g.note||'')}</p><p class="sub">아래 <b>복기</b>에서 장면별로 내 수와 엔진 1순위를 비교해 보세요.</p><div class="ctrl" style="margin-top:10px"><button id="gLobby">로비로</button><button class="pri" id="gAgain">한 판 더</button></div>`;
+    $('gLobby').onclick=()=>{st.inLobby=true;save();render();$('app').scrollTo(0,0)};$('gAgain').onclick=()=>matchStart();return}
+  k='live|'+g.id+'|'+(g.hinted?1:0);if(k===gameUiKey)return;gameUiKey=k;
+  const o=g.opp||{name:'AI',c:'#555',w:0,l:0};
+  el.innerHTML=`<h2>대국 중</h2><div class="rank">${avatar(o.name,o.c)}<div><b>${esc(o.name)}</b> · ${LVN(g.lv)} <span class="chip">AI</span><div class="sub">전적 ${o.w}승 ${o.l}패 · 나는 ${st.me} · ${TCN[g.tc]}</div></div></div><p class="sub">${g.hinted?'힌트를 켠 판이라 이겨도 승급은 되지 않아요 (연습승으로 기록).':'힌트 없이 이기면 승급해요.'}</p>`}
+let matching=0;
+async function matchStart(){const o={tc:'5'};const id=++matching;
+  overlay(`<div class="card"><p>대국 상대를 찾고 있어요</p><div class="spin"></div><h3 id="mSec">0초</h3><p class="sub" style="color:#e2cfa8">${LVN(st.rank)} · ${TCN[o.tc]} · 대기 중 ${Math.floor(rnd(30,250))}명</p><button id="mCancel">취소</button></div>`);
+  $('mCancel').onclick=()=>{matching++;overlay('')};
+  const wait=(()=>{const W=[[1,15],[2,30],[3,30],[4,15],[5,10]];let x=Math.random()*100,k=1;for(const[v,w]of W){if(x<w){k=v;break}x-=w}return Math.min(5,Math.max(1,k-.5+Math.random()))*1000})(),t0=Date.now();for(let t=1;;t++){const left=wait-(Date.now()-t0);if(left<=0)break;await sleep(Math.min(1000,left));if(id!==matching)return;if(Date.now()-t0>=t*1000-5){const m=$('mSec');if(m)m.textContent=t+'초'}}
+  const lv=Math.max(0,Math.min(26,st.rank+Math.floor(Math.random()*3)-1));
+  const games=Math.floor(rnd(20,900));const wr=rnd(.42,.58);const opp={name:nick(),c:AVC[Math.floor(Math.random()*AVC.length)],w:Math.round(games*wr),l:games-Math.round(games*wr)};
+  const side=lv>st.rank?'초':lv<st.rank?'한':(Math.random()<.5?'초':'한');
+  overlay(`<div class="card"><p>매칭 완료!</p><div class="vs"><div>${avatar('나','#3b2712')}<p><b>나</b></p><p>${LVN(st.rank)} · ${side}</p></div><h3>VS</h3><div>${avatar(opp.name,opp.c)}<p><b>${esc(opp.name)}</b></p><p>${LVN(lv)} · ${side==='초'?'한':'초'}</p></div></div><p class="sub" style="color:#e2cfa8">전적 ${opp.w}승 ${opp.l}패 · AI 상대</p></div>`);
+  snd('start');await sleep(2400);if(id!==matching)return;
+  // 포진: 한이 먼저, 초가 보고
+  const pickAi=()=>NAMES[Math.floor(Math.random()*4)];let han,cho;
+  const HZ={n:'馬',b:'象'};const look=n=>[...SETUP[n]].map(c=>HZ[c]).join('');
+  const myPick=(title,extra)=>new Promise(res=>{overlay(`<div class="card"><p>${title}</p>${extra||''}<div class="list" style="margin-top:10px">${NAMES.map((n,k)=>`<button class="item" data-k="${k}" style="color:var(--ink)"><b>${n}</b><span style="font:900 20px 'Noto Serif KR',serif">${look(n)}</span></button>`).join('')}</div><p class="sub" style="color:#e2cfa8">내 쪽에서 본 왼쪽 → 오른쪽</p></div>`);
+    $('ov').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>res(NAMES[+b.dataset.k]))});
+  const aiPick=async who=>{overlay(`<div class="card"><p>${esc(opp.name)}님이 포진을 고르는 중…</p><div class="spin"></div></div>`);await sleep(rnd(1200,2600));return pickAi()};
+  if(side==='한'){han=await myPick('나는 <b>한</b>이에요. 포진을 먼저 고르세요.');if(id!==matching)return;cho=await aiPick();if(id!==matching)return;
+    overlay(`<div class="card"><p>상대(초) 포진</p><h3>${cho.split(' ')[0]}</h3><p style="font:900 24px 'Noto Serif KR',serif">${look(cho)}</p></div>`);await sleep(1600)}
+  else{han=await aiPick();if(id!==matching)return;cho=await myPick('나는 <b>초</b>예요. 상대 포진을 보고 고르세요.',`<p>상대(한) 포진: <b>${han.split(' ')[0]}</b> <span style="font:900 20px 'Noto Serif KR',serif">${look(han)}</span></p>`)}
+  if(id!==matching)return;overlay('');
+  startGame(lv,o.tc,side,cho,han,opp)}
+function startGame(lv,tc,side,cho,han,opp){
+  Object.assign(st,blank(),{me:side,cho,han,flip:side==='한',inLobby:false,hint:!!st.preHint});
+  const t=TC[tc];st.g={id:Date.now(),lv,tc,opp,res:null,hinted:false,clk:t?{w:{t:t[0],p:t[2],byo:false},b:{t:t[0],p:t[2],byo:false}}:null};
+  sel=null;gameUiKey='';save();render();shout('대국 시작');getRules(0).then(()=>{render();pump()})}
+function finish(win,why){const g=st.g;if(!g||g.res)return;g.res={win,why};const mine=win===st.me;
+  const before=st.rank;
+  if(g.hinted)g.note=`힌트를 켠 판이라 연습 대국이에요. 전적과 승포인트에는 들어가지 않아요.`;
+  else if(mine&&g.lv<st.rank-1)g.note='내 급수보다 두 급 이상 낮은 상대라 승포인트는 그대로예요.';
+  else{st.wp+=mine?1:-1;
+    if(st.wp>=NEED(st.rank)&&st.rank<26){st.rank++;st.wp=0;g.up=true;g.note=`${LVN(st.rank)}로 승급!`}
+    else if(st.wp<=-3&&st.rank>0){st.rank--;st.wp=0;g.down=true;g.note=`${LVN(st.rank)}로 강등됐어요.`}
+    else g.note=`승포인트 ${mine?'+1':'-1'} → ${st.wp}/${NEED(st.rank)}${st.wp<0?` (-3이 되면 강등)`:''}`}
+
+  st.games.push({gid:g.id,d:Date.now(),lv:g.lv,win:mine,why,hint:g.hinted,rank:before,opp:(g.opp||{}).name,me:st.me,cho:st.cho,han:st.han,moves:st.moves.slice()});st.games=st.games.slice(-100);st.games.slice(0,-30).forEach(x=>{delete x.moves});if(st.rank!==before)st.rkSince=Date.now()+1;
+  g.collect=true;aiThinking=false;sel=null;gameUiKey='';save();render();pump();
+  snd(g.up?'up':mine?'win':'lose');
+  overlay(`<div class="card"><p>${esc(why)}</p><h3 style="color:${mine?'#ffd76a':'#ff9a9a'}">${mine?'승리':'패배'}</h3>${g.up?`<p class="up">승급! ${LVN(before)} → ${LVN(st.rank)}</p>`:`<p>${esc(g.note||'')}</p>`}<div class="ctrl" style="justify-content:center"><button id="rRev">복기 보기</button><button id="rPract">이 판 약점 연습하기</button><button id="rLobby">로비로</button><button class="pri" id="rAgain">한 판 더</button></div></div>`);
+  $('rLobby').onclick=()=>{overlay('');st.inLobby=true;save();render();$('app').scrollTo(0,0)};
+  $('rRev').onclick=()=>{overlay('');$('pReview').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('rPract').onclick=()=>{overlay('');practiceGame(g.id)};
+  $('rAgain').onclick=()=>{overlay('');matchStart()}}
+function checkEnd(){if(!gameOn())return;const e=endInfo(st.moves.length);if(e)finish(e.win,e.why)}
+
+// ---------------- 복기 패널
+let revKey='';
+function renderReview(){const el=$('pReview');const n=st.moves.length;
+  const show=(st.mode==='ai'&&st.g&&st.g.res&&n)||(st.mode==='solo'&&n);el.hidden=!show;if(!show)return;
+  const sides=st.mode==='ai'?[st.me]:[st.me,st.me==='초'?'한':'초'];
+  const rs=sides.map(s=>[s,review(s)]);const done=rs.reduce((x,[,r])=>x+r.n,0),all=rs.reduce((x,[,r])=>x+r.total,0);
+  const k=JSON.stringify([st.mode,st.cur,done,all,rs.map(([s,r])=>[s,r.hit,r.c]),st.puz.length]);if(k===revKey)return;revKey=k;
+  let h=`<h2>복기${done<all?` · 분석 중 ${done}/${all}`:''}</h2>`;
+  for(const[s,r]of rs){const pct=r.n?Math.round(r.hit/r.n*100):0;
+    h+=`<p style="margin:6px 0"><b>${s}${s===st.me?' (나)':''}</b></p><div class="stats"><div class="stat"><b>${pct}%</b><span>엔진 1순위 일치율</span></div><div class="stat"><b>${(r.avg).toFixed(1)}</b><span>한 수 평균 손실(승률 %p)</span></div><div class="stat"><b style="color:var(--bad)">${r.c[4]}</b><span>악수</span></div><div class="stat"><b style="color:var(--warn)">${r.c[3]}</b><span>실수</span></div><div class="stat"><b style="color:#b8860b">${r.c[2]}</b><span>아쉬움</span></div></div>`;
+    if(s===st.me){h+=r.items.length?`<div class="list">${r.items.map(({i,jd})=>{const pb=boardAt(i);return `<button class="item${st.cur===i?' cur':''}" data-at="${i}"><span><b>${i+1}수 ${kor(pb,st.moves[i])}</b> <span class="tag t${jd.j}">${JUDGE[jd.j][0]}</span><div class="sub">엔진 1순위 ${jd.best?kor(pb,jd.best):'-'} · 승률 ${jd.bw.toFixed(0)}% → ${jd.mw.toFixed(0)}%</div></span><span class="sub">보기 ▸</span></button>`}).join('')}</div>`:'<p class="sub">큰 실수 없이 잘 뒀어요.</p>';
+      if(st.mode==='solo'&&r.items.some(x=>x.jd.j>=3))h+=`<div class="ctrl" style="margin-top:10px"><button id="bCollect">내 실수 장면을 묘수풀이에 저장</button></div>`}}
+  h+=`<p class="sub">장면을 누르면 실수하기 직전 국면으로 가서, 파란 화살표로 엔진 1순위를 보여 줘요.</p>`;
+  el.innerHTML=h;
+  el.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{st.cur=+b.dataset.at;sel=null;save();render();pump();$('board').scrollIntoView({behavior:'smooth',block:'start'})});
+  const bc=$('bCollect');if(bc)bc.onclick=()=>{const c=collect();bc.textContent=c?`${c}개 저장했어요`:'이미 저장된 장면이에요';bc.disabled=true};
+  if(st.mode==='ai'&&st.g&&st.g.res&&st.g.collect&&done>=all){st.g.collect=false;const rec=st.games.find(x=>x.gid===st.g.id);if(rec)rec.rep=gameRep();const c=collect();if(st.pract===st.g.id){st.pract=null;save();setTimeout(()=>practiceGame(st.g.id),50)}if(c){st.g.note=(st.g.note||'')+` 실수 장면 ${c}개를 묘수풀이에 넣었어요.`;gameUiKey='';save();renderGame()}}}
+function collect(){let c=0;const r=review(st.me);for(const{i,jd}of r.items){if(jd.j<3||!jd.best)continue;const rr=rulesCache.get(key(i));const fen=rr&&rr.fen;if(!fen||st.puz.some(p=>p.fen===fen))continue;
+    const pb=boardAt(i);st.puz.push({gid:st.mode==='ai'&&st.g?st.g.id:null,ph:phaseOf(i),fen,side:sideName(i),best:jd.best,bestK:kor(pb,jd.best),played:kor(pb,st.moves[i]),d:Date.now(),tries:0,ok:0});c++}
+  st.puz=st.puz.slice(-300);save();return c}
+
+// ---------------- 약점 리포트
+const PHN=['초반','중반','끝내기'];
+function phaseOf(i){const b=boardAt(i);let m=0;for(const p of Object.values(b))m+=PTS[p.toLowerCase()]||0;return i<24?0:m<=60?2:1}
+function gameRep(){const r=review(st.me);const ph=[[0,0],[0,0],[0,0]];// [실수 이상, 판정한 수]
+  st.moves.forEach((m,i)=>{if(sideName(i)!==st.me)return;const jd=judgeMove(i);if(!jd)return;const k=phaseOf(i);ph[k][1]++;if(jd.j>=3)ph[k][0]++});
+  const lost={};let b=parseFen(startFen());const mineUp=st.me==='초';
+  st.moves.forEach(m=>{const[f,t]=split(m);if(f!==t){const v=b[t];if(v&&(v===v.toUpperCase())===mineUp&&v.toLowerCase()!=='k')lost[v.toLowerCase()]=(lost[v.toLowerCase()]||0)+1;b[t]=b[f];delete b[f]}});
+  return{ph,lost,hit:r.n?Math.round(r.hit/r.n*100):0}}
+const PCN={r:'차',c:'포',n:'마',b:'상',a:'사',p:'졸'};
+function weakSummary(){const G=st.games.filter(x=>x.rep).slice(-20);if(!G.length)return null;
+  const ph=[[0,0],[0,0],[0,0]],lost={};let hit=0;
+  for(const g of G){g.rep.ph.forEach((v,k)=>{ph[k][0]+=v[0];ph[k][1]+=v[1]});for(const[k,v]of Object.entries(g.rep.lost))lost[k]=(lost[k]||0)+v;hit+=g.rep.hit}
+  const rate=ph.map(v=>v[1]?v[0]/v[1]:0);let w=0;rate.forEach((x,k)=>{if(x>rate[w])w=k});
+  return{n:G.length,ph,rate,weak:w,lost:Object.entries(lost).sort((a,b)=>b[1]-a[1]),hit:Math.round(hit/G.length)}}
+function weakHtml(){const W=weakSummary();const P=st.puz;
+  let h=`<h2>약점 리포트</h2>`;
+  if(!W)h+=`<p class="sub">급수전을 두면 판마다 분석이 끝난 뒤 초반·중반·끝내기 실수와 잃은 기물이 여기에 쌓여요.</p>`;
+  else{const mx=Math.max(...W.rate,0.01);
+    h+=`<p class="sub">최근 ${W.n}판 · 엔진 1순위 일치율 평균 ${W.hit}%</p>`+W.ph.map((v,k)=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><b style="width:56px">${PHN[k]}</b><div style="flex:1;height:12px;background:var(--soft);border-radius:6px;overflow:hidden"><div style="width:${W.rate[k]/mx*100}%;height:100%;background:${k===W.weak?'var(--bad)':'#c8952e'}"></div></div><span class="sub" style="width:118px;text-align:right">실수 ${v[0]} / ${v[1]}수</span></div>`).join('')+
+      `<p style="margin:8px 0 4px">자주 잃는 기물: ${W.lost.length?W.lost.slice(0,3).map(([k,v])=>`<b>${PCN[k]}</b> ${v}번`).join(' · '):'없음'}</p>
+      <p class="sub">가장 약한 구간은 <b>${PHN[W.weak]}</b>이에요.</p><div class="ctrl"><button class="pri" id="wGo">이 약점 연습하기</button></div>`}
+  h+=`<h2 style="margin-top:16px">내 약점 문제</h2><p class="sub">복기에서 실수·악수였던 장면 ${P.length}개. 그 국면에서 엔진 최선의 수를 찾아요. 한 번 이상 맞힌 문제 ${P.filter(p=>p.ok>0).length}개.</p><div class="ctrl"><button id="wQuiz"${P.length?'':' disabled'}>문제 풀기</button>${P.length?'<button id="qClear" class="danger">다 맞힌 문제 지우기</button>':''}</div>`;
+  return h}
+function bindWeak(){const go=$('wGo');if(go)go.onclick=()=>{const W=weakSummary();setMode('quiz');if(W.weak===0)toAcad('open');else if(W.weak===2)toAcad('end');else startQuizSet('read')};
+  const wq=$('wQuiz');if(wq)wq.onclick=()=>{setMode('quiz');nextQuiz()};
+  const qc=$('qClear');if(qc)qc.onclick=()=>{st.puz=st.puz.filter(p=>!(p.ok>=2&&p.ok>=p.tries-p.ok));save();mineKey='';render()}}
+function practiceGame(gid){const P=st.puz.filter(p=>p.gid===gid);const rec=st.games.find(x=>x.gid===gid);
+  if(P.length){setMode('quiz');st.quizOnly=gid;nextQuiz();return}
+  if(rec&&rec.rep){overlay(`<div class="card"><h3 style="color:#ffd76a">큰 실수가 없었어요</h3><p>이 판에서는 실수·악수가 없어요. 아카데미에서 수 읽기 퀴즈를 풀어 볼까요?</p><div class="ctrl" style="justify-content:center"><button class="pri" id="pr1">수 읽기 퀴즈</button><button id="pr2">닫기</button></div></div>`);$('pr1').onclick=()=>{overlay('');setMode('quiz');startQuizSet('read')};$('pr2').onclick=()=>overlay('');return}
+  st.pract=gid;save();overlay(`<div class="card"><h3 style="color:#ffd76a">분석 중이에요</h3><p>이 판 분석이 끝나면 실수 장면으로 바로 연습을 시작해요. 그동안 복기를 보고 있어도 돼요.</p><div class="ctrl" style="justify-content:center"><button class="pri" id="pr2">확인</button></div></div>`);$('pr2').onclick=()=>{overlay('');$('pReview').scrollIntoView({behavior:'smooth',block:'start'})}}
+
+// ---------------- 묘수풀이
+const STG=[{"n":1,"fen":"2C2k3/4a4/2Na5/9/9/9/3p3b1/4p4/9/3K5 b - - 4 82","line":["e3e2"],"side":"한"},{"n":1,"fen":"4aa3/4kb3/9/7P1/9/PP1r5/9/C4n3/3A5/3K5 b - - 5 82","line":["d5d2"],"side":"한"},{"n":1,"fen":"2baka3/1C4R2/9/p1p6/5p3/9/6PP1/3K5/rNr1A4/5AN2 b - - 13 56","line":["a2a3"],"side":"한"},{"n":1,"fen":"9/3k1a3/2ca5/1P2p4/5p3/9/2b3b2/2BpCK3/9/4C4 b - - 11 79","line":["c8f8"],"side":"한"},{"n":1,"fen":"9/5R3/2rkc4/2B6/2p6/4P4/BP3p2P/2N6/4AA3/4KC3 w - - 3 69","line":["c7f5"],"side":"초"},{"n":1,"fen":"4k4/4a4/4a4/1p7/2p1c3p/7b1/4n2r1/5A3/9/3NAK2B b - - 5 57","line":["h4h1"],"side":"한"},{"n":1,"fen":"5a3/3ak4/9/pp5p1/9/1R2P1P2/3cc4/1C7/2nA2r2/2rNKR3 b - - 12 50","line":["c1d1"],"side":"한"},{"n":1,"fen":"3R5/9/3akaN2/3p5/7P1/5P3/9/r3AC3/1p2AK3/9 w - - 56 80","line":["d10f8"],"side":"초"},{"n":1,"fen":"4k4/4a4/6r2/9/2B6/5b3/5R3/4R4/4AA1N1/3CK4 w - - 0 73","line":["e3e9"],"side":"초"},{"n":1,"fen":"5a3/4k4/3a5/4np1pb/p6p1/5C3/P1n2P1PP/9/3C1K3/c2Ar4 b - - 1 44","line":["e1f1"],"side":"한"},{"n":1,"fen":"r1ba1a3/n2k5/4bR3/p1p1p1pp1/7c1/9/1PP1PBPP1/3CC1N2/r2AK4/5A2c w - - 4 25","line":["f4d7"],"side":"초"},{"n":1,"fen":"4k1c2/1r1Cb4/9/pp1NR4/4p1c2/7r1/BPP6/9/2C1A4/4K4 w - - 0 43","line":["e7e9"],"side":"초"},{"n":1,"fen":"3Rnk3/5a3/9/9/1p7/9/4BPP2/3AC1N2/4AK3/3C5 w - - 5 67","line":["d10e10"],"side":"초"},{"n":1,"fen":"3ca4/4a4/3k5/pp4pn1/4pp3/9/1C3P2P/3A5/3K5/5r3 b - - 1 59","line":["f1d3"],"side":"한"},{"n":1,"fen":"9/C2k5/3r1R3/3N3p1/9/9/PB1C2PP1/4AN3/1c1KA4/8c w - - 5 59","line":["f8d8"],"side":"초"},{"n":1,"fen":"3k2bc1/4a4/5R3/2p4p1/p3p4/4C1P2/1PP6/3N2N2/4AA3/5K3 w - - 3 53","line":["f8e9"],"side":"초"},{"n":1,"fen":"1R4C1c/r2kc4/3a5/6pp1/2BR5/5B3/2b3PP1/5A3/3N5/3AK4 w - - 6 60","line":["d6d8"],"side":"초"},{"n":1,"fen":"5k3/r4a3/5b3/1p2N1B2/4R4/1P6P/2P6/2N2C3/4A4/c3KA3 w - - 9 47","line":["e7g8"],"side":"초"},{"n":1,"fen":"4ka3/4a4/9/5p3/1p7/6nR1/9/3r3p1/5r3/2C1K4 b - - 1 66","line":["f2e2"],"side":"한"},{"n":1,"fen":"2R1aa3/2nk1c3/nRP6/4p4/2p2P3/5P3/9/5AN2/3A5/5K3 w - - 1 70","line":["c8d8"],"side":"초"},{"n":1,"fen":"3ack3/4a4/9/pp5R1/2nn1pp2/3P2P2/1P5P1/3K1R3/2r1A4/9 b - - 5 53","line":["c6b4"],"side":"한"},{"n":1,"fen":"9/3a1k3/4baN2/2P2PB2/5CP2/1c1B5/2p6/3A5/4A4/4K4 w - - 3 82","line":["f7f8"],"side":"초"},{"n":1,"fen":"3kca1b1/4a4/3c5/p2n3p1/9/B8/P1r3P2/1R1A2n2/3K5/5r3 b - - 1 47","line":["c4c2"],"side":"한"},{"n":1,"fen":"5k3/9/3P5/c8/4N2P1/c8/1P1BC4/4A4/3KA4/9 w - - 7 85","line":["d2d2"],"side":"초"},{"n":2,"fen":"2Rc1k3/1r7/5a3/9/9/9/4PP3/4KCr2/2B1A4/4A4 w - - 0 78","line":["c10d10","f10f9","d10f8"],"side":"초"},{"n":2,"fen":"3ak4/9/R3a4/2ppb4/4CP2p/P8/4P3P/9/4NC3/2rAAKB2 w - - 0 55","line":["a8e8","d10e9","e8e9"],"side":"초"},{"n":2,"fen":"5k3/2R1a4/9/3cC3N/5pp2/2PP5/8r/3C5/3KAA3/9 w - - 0 57","line":["i7g8","f10f9","c9e9"],"side":"초"},{"n":2,"fen":"4k4/4a4/9/9/6B2/8b/r2B2n2/3K2n2/3C5/cR7 b - - 5 50","line":["a4a3","b1b3","a3b3"],"side":"한"},{"n":2,"fen":"4ka3/4a1C2/4c4/2p5b/2n2n3/P8/4P1rb1/4C4/1r2A4/R3K4 b - - 1 45","line":["g4g1","e2f1","g1f1"],"side":"한"},{"n":2,"fen":"5a3/4ak3/5cn2/1pp3pp1/9/5r3/2N3b2/4R3C/r8/1B1K3c1 b - - 4 48","line":["f5f1","e3e1","f1e1"],"side":"한"},{"n":2,"fen":"3a1k3/2C2R3/5n3/2P1c2p1/3r5/3r5/4B4/6N2/4A4/4KAB2 b - - 1 52","line":["f10f9","c9c1","d5d1"],"side":"한"},{"n":2,"fen":"3k1c3/5R3/9/2Bn1N3/5p3/P1b6/6P2/4A4/3A5/4K4 w - - 0 57","line":["f9f10","d10d9","f10d8"],"side":"초"},{"n":2,"fen":"2Rakar2/4B4/9/4pB2p/9/9/1PP4P1/3nCr1C1/3A4c/4KA3 b - - 1 27","line":["f3e3","f1e2","g10g1"],"side":"한"},{"n":2,"fen":"7n1/3Ck4/3C1a3/4b4/4c1p2/2p6/3r5/4K4/4AA3/8c b - - 1 68","line":["e6e8","e3f3","d4f4"],"side":"한"},{"n":2,"fen":"5a3/5k3/9/3N2b2/3B5/4P4/6P2/3K5/n8/4C4 w - - 15 82","line":["d7e9","f9f8","e9g10"],"side":"초"},{"n":2,"fen":"7RC/3ak1r2/3a5/3Bp3p/2p6/9/P3P2P1/5A3/2cA5/1B1K1C3 w - - 15 82","line":["h10f10","e9e8","f10f8"],"side":"초"},{"n":2,"fen":"3k1a3/6n2/3a4R/4C1p2/3p5/2P1B4/3C1P3/9/3KAN3/4A4 w - - 7 70","line":["i8d8","d10e10","d8d10"],"side":"초"},{"n":2,"fen":"5a3/4k4/3a5/4np1pb/p6p1/5C3/P1n2P1PP/4r4/3C5/c2AAK3 b - - 1 43","line":["e3e1","f1f2","e1f1"],"side":"한"},{"n":2,"fen":"4aa3/4k4/4cb3/2pCp4/2C6/2P2Pp2/2n6/4A3r/4K4/9 b - - 9 44","line":["i3e3","e2d1","e3e1"],"side":"한"},{"n":2,"fen":"3k1a1R1/9/3r5/9/1B2R1pp1/1P3P3/2P6/4AK3/9/9 w - - 1 51","line":["e6d6","d8d6","h10f10"],"side":"초"},{"n":2,"fen":"6b1C/4ck3/3ca4/p1p4p1/9/1P5P1/3P3P1/2nn5/3K4R/9 b - - 15 42","line":["c3b1","d2d1","d3f2"],"side":"한"},{"n":2,"fen":"9/3k5/7r1/5R3/7p1/2P2b3/BP4p2/9/4AA3/4CK3 w - - 4 60","line":["f7f9","d9d8","f9e9"],"side":"초"},{"n":2,"fen":"3kca1b1/4a4/3c5/p6p1/9/B3n4/P1r3P2/4A1n1r/1R1K1A3/9 b - - 1 44","line":["c4d4","e3d3","d4d3"],"side":"한"},{"n":2,"fen":"3a1a3/9/3k1c3/9/3N5/1P7/6PP1/4BC3/4KAC2/9 w - - 5 45","line":["e3c6","f8a8","f3d1"],"side":"초"},{"n":2,"fen":"4ka3/9/4ca3/3bp4/2n6/5c3/4N4/3p5/2R3r2/3ACK3 b - - 5 72","line":["g2f2","f1f2","d7f4"],"side":"한"},{"n":2,"fen":"2ba1a3/3ck4/4cn2r/pp3b2p/4pN3/P1P4C1/7PP/3K4N/1Bn2A3/3A4R b - - 0 22","line":["c2b4","d3d2","b4d5"],"side":"한"},{"n":2,"fen":"3a5/5k3/2R1ca3/pp3R2p/9/5Cr2/1PP1B4/4C4/9/3AKA3 w - - 6 40","line":["c8e8","g5g1","f7f8"],"side":"초"},{"n":2,"fen":"9/N2Cak3/5B3/3n1p3/5p3/6b1c/4P3P/1p6r/9/1c2K4 b - - 3 66","line":["e9d9","e4d4","i3i1"],"side":"한"},{"n":3,"fen":"3a5/3ka4/1n4R2/5P3/3P5/9/6PP1/c8/4AC3/3K1A3 w - - 5 51","line":["f2d2","b8d7","d6d7","e9d8","g8d8"],"side":"초"},{"n":3,"fen":"3R5/4rk1n1/7R1/p7p/2P2cp2/2P3c2/5B2P/5N2C/4A4/4AK3 w - - 5 56","line":["h8h9","g5g9","h9g9","f9f8","g9e9"],"side":"초"},{"n":3,"fen":"9/n3ak3/7RR/b2p1bp2/4p4/3P5/1P1rP1PP1/2N6/4A2N1/2BAK4 w - - 0 34","line":["h8h9","f9f10","i8i10","f7h10","i10h10"],"side":"초"},{"n":3,"fen":"4ca3/3k5/2ca5/2p6/1p2B4/9/P2Rn4/9/3NKA3/2CA2rB1 b - - 4 52","line":["g1d1","e2e3","e10e5","e3d3","d1d2"],"side":"한"},{"n":3,"fen":"3Ckc3/5R3/9/3n1N3/5p3/P1b6/4B1P2/4A4/3A5/4K4 w - - 5 56","line":["e4c7","e10d10","f9f10","d10d9","f10d8"],"side":"초"},{"n":3,"fen":"1R3a3/3c1k3/5a3/5R2n/9/9/3BP2P1/3C5/9/4KA1r1 w - - 3 66","line":["f7f8","f9f8","b10f10","f8e8","f10d8"],"side":"초"},{"n":3,"fen":"3ak4/4a4/9/1pp2B3/6B2/1b5P1/9/9/n3AN3/3KA4 b - - 8 56","line":["a2c3","d1d2","c3a4","d2d3","a4b2"],"side":"한"},{"n":3,"fen":"3ca4/3ka4/1C5R1/pp4pn1/4pp3/9/5P2P/3A5/3K5/2r6 b - - 4 57","line":["c1f1","h8d8","d9d8","b8b1","f1d3"],"side":"한"},{"n":3,"fen":"5R3/3kc4/4a2r1/4N4/B3P2pp/9/4C1PP1/4K4/4A1c2/4A4 w - - 5 50","line":["e7c6","g2g8","e4e8","h8h7","c6b8"],"side":"초"},{"n":3,"fen":"5k3/4aa3/9/2p1C4/3b5/1P2p4/c1R2C3/9/5r3/4KA1r1 b - - 2 48","line":["e9f8","e1d1","f2f1","e7e1","f1d3"],"side":"한"},{"n":3,"fen":"3a5/5k3/1P1PPN3/9/4C4/2bc5/9/4A4/4A4/4K4 w - - 5 78","line":["f8h9","c5e8","d8e8","d10d9","e8f8"],"side":"초"},{"n":3,"fen":"C5b2/3a1k3/1c2cb2r/5p1pp/2p6/1PP6/B2r3P1/2N6/4K4/R2A1A2R b - - 3 24","line":["f7e7","c3e4","d4e4","e2f3","e4f4"],"side":"한"},{"n":3,"fen":"5a3/9/1N3k3/6b2/3B5/4P4/6P2/3K5/n8/4C4 w - - 13 81","line":["b8d7","f8f9","d7e9","f9f8","e9g10"],"side":"초"},{"n":3,"fen":"3ka4/7c1/5a3/4RN3/1B1P1p3/9/9/9/5n3/3AK4 w - - 1 65","line":["e7d7","d10e9","d7d8","e9f9","f7h8"],"side":"초"},{"n":3,"fen":"2Rak4/9/4n3B/6N2/7c1/p8/4P1P2/3A5/3CA4/2B1K2C1 w - - 0 81","line":["g7e8","e10e9","c10d10","e9f9","d10f10"],"side":"초"},{"n":3,"fen":"9/1c1k5/4P4/3p5/1p7/4N2P1/9/5A3/4A4/3KC4 w - - 3 72","line":["e5d7","b6b5","d7b8","d9d10","e8e9"],"side":"초"},{"n":3,"fen":"4kc3/R3aa3/9/4b1B2/3NR4/1P7/2P6/8n/4AA3/5K3 w - - 7 54","line":["a9e9","e10e9","e6e7","e9d8","d6b7"],"side":"초"},{"n":3,"fen":"b3ka2R/3n1R3/5n3/9/8P/3p1p1P1/BPP5B/9/4A4/5K3 w - - 3 67","line":["i4g7","e10d10","i10f10","d9f10","f9f8"],"side":"초"},{"n":3,"fen":"5a3/3ak4/9/pp5p1/9/1R2P1P2/3cc4/1CN1n4/2r1A1r2/4KR3 b - - 8 48","line":["c2c1","c3d1","e3c2","e2d2","c1d1"],"side":"한"},{"n":3,"fen":"1b7/3a5/4k1r1R/4cP3/3n1n3/cB2p4/1p1P3P1/9/4AACN1/1BbK1C3 w - - 5 44","line":["i8g8","e8e9","f7f8","e9f10","g8g10"],"side":"초"},{"n":3,"fen":"9/5kc2/3R5/2p5b/9/1p7/1P7/3K1C3/5A3/9 w - - 3 74","line":["f3f1","i7f5","f1f5","g9a9","f5f1"],"side":"초"},{"n":3,"fen":"9/3Rnk3/6N2/6pp1/4P4/2b6/3B3c1/4B4/3N1A3/4Kr3 w - - 0 61","line":["e1f1","h4h9","d9d10","h9h1","d10e9"],"side":"초"},{"n":3,"fen":"4ac3/4a4/4k4/9/1r3R3/2PP3b1/3C1P1p1/1N7/4A4/2CK3c1 w - - 7 49","line":["c1e1","b6e6","e1e6","h1a1","e6e1"],"side":"초"},{"n":3,"fen":"4k4/3aa4/9/2p4pp/1b3pP2/2bCr2P1/9/5C3/9/3K2N2 b - - 8 50","line":["e5d5","d1e1","d5e5","g1e2","e5e2"],"side":"한"},{"n":4,"fen":"3k5/4n1N2/2c1a4/r8/2p6/1P7/B3NP2B/4AA3/6R2/5K3 w - - 0 69","line":["g2d2","c6d6","d2d6","a7d7","d6d7","e8d8","d7d8"],"side":"초"},{"n":4,"fen":"3R5/2r2k1n1/4R4/p7p/2P2cp2/2P3c2/5B2P/5N2C/4A4/4AK3 w - - 3 55","line":["e8h8","c9e9","h8h9","g5g9","h9g9","f9f8","g9e9"],"side":"초"},{"n":4,"fen":"4kc3/4ab3/4aC3/4C4/6R2/1N1P5/r5P1B/8c/4AK3/3A5 w - - 1 45","line":["g6g10","a4f4","g4f4","f9i7","i4g7","i7f9","g10f10"],"side":"초"},{"n":4,"fen":"3ak4/4a4/6n2/4b4/4ppp2/6P2/1bc3PN1/2r2C1r1/3K5/R4R1B1 b - - 3 51","line":["h3h2","h4g2","h2g2","f1e2","c3c2","d2d1","c2e2"],"side":"한"},{"n":4,"fen":"4a4/C4a3/2R1ck3/1p7/p8/1P7/4PB3/5A3/9/3K5 w - - 7 70","line":["c8d8","f9f10","f4i6","f8f9","d8e8","a6a5","e8f8"],"side":"초"},{"n":4,"fen":"1b1ka4/4a4/8r/7p1/R6b1/7n1/1PPPN1R2/5K3/c1r6/4A4 b - - 5 40","line":["i8i3","e4g3","i3g3","g4g3","h5g3","f3e3","c2c3"],"side":"한"},{"n":4,"fen":"4ka2R/nR7/5a2c/9/1p2pp3/2P6/BP3PPN1/9/3CAN1r1/3KCA3 w - - 5 60","line":["b9b10","a9c10","b10c10","e10e9","i10f10","e9d9","c10c9"],"side":"초"},{"n":4,"fen":"1R1ckaR2/9/8r/2r6/3p5/4N4/1PP4bp/3A5/4A4/4KC3 w - - 7 65","line":["g10f10","e10f10","b10d10","f10f9","e5f7","h4f1","d10e9"],"side":"초"},{"n":4,"fen":"3ak4/4a4/9/1pp2B3/6B2/1b5P1/1n7/9/3KAN3/4A4 b - - 6 55","line":["b4a2","d2d1","a2c3","d1d2","c3a4","d2d3","a4b2"],"side":"한"},{"n":4,"fen":"9/3ak4/9/1p2pb3/3b5/5p3/N3P3r/2N1K1R2/9/2r6 b - - 3 51","line":["c1e1","e3d3","i4e4","g3g9","d6f9","g9g1","e4e2"],"side":"한"},{"n":5,"fen":"3ak4/4a4/9/1pp2B3/6B2/1b1n3P1/9/3K5/4AN3/4A4 b - - 4 54","line":["d5b4","d3d2","b4a2","d2d1","a2c3","d1d2","c3a4","d2d3","a4b2"],"side":"한"},{"n":4,"fen":"3ck4/4aa3/4c4/1p1pb1R2/7NP/6N2/4BP3/3AA4/r5B2/3K5 b - - 9 70","line":["d7c7","d1e1","a2a1","e1e2","a1d1","e2f2","e7h5"],"side":"한"},{"n":4,"fen":"3c3R1/4a1C2/3ak4/9/3Bp4/9/2b6/3K5/2r6/9 b - - 2 63","line":["d10d7","d6f3","e6d6","d3e3","c2c3","e3e2","c3d3"],"side":"한"},{"n":4,"fen":"4a4/4ka3/4b2r1/1R7/9/1P6P/P8/4A4/3A1Cr2/5K3 b - - 2 51","line":["g2g1","f1e2","e8g5","e3f3","h8e8","b7e7","e8e7"],"side":"한"},{"n":5,"fen":"3kc4/9/3n1a3/2p3p2/7p1/R1b5r/PPNP1P3/9/3AKA3/9 b - - 31 38","line":["d8e6","f4e4","e6g5","e4f4","g5e4","e2d3","i5i3","f2f3","i3f3"],"side":"한"},{"n":4,"fen":"3c5/3aak3/8B/1N7/1P3P3/3n5/6P2/4C4/r2AKA1R1/5N3 w - - 13 52","line":["h2h9","f9f8","f6f7","f8e8","h9h8","d10f8","f7e7"],"side":"초"},{"n":4,"fen":"2C1kaR2/9/2P6/9/1r2pc1R1/8P/3N4P/5K3/4AC3/5AB2 w - - 1 58","line":["h6h10","b6b3","d4b3","e10e9","g10f10","e9d9","f10d8"],"side":"초"},{"n":4,"fen":"3a1a3/4k4/9/2B1N4/9/3P2P2/4r2P1/3ACA3/5N3/2B2K1C1 w - - 18 58","line":["d3e2","e4e6","e7g8","e9d9","h1d1","e6d6","d5d6"],"side":"초"},{"n":2,"fen":"3R4c/4B4/5k3/3Nb1p2/9/3Pc1P2/B6P1/1N2C4/1r1AKA2r/9 w - - 0 54","line":["e9h7","e5e9","d10e9"],"side":"초"},{"n":2,"fen":"5R3/3k5/r2abN3/p5pn1/4p4/9/1PP6/3R5/3KA4/4CA3 w - - 3 41","line":["e1e6","a8b8","f10e9"],"side":"초"},{"n":2,"fen":"2Rakn3/9/3CP3B/6N2/7c1/p8/4P1P2/3A5/4A4/2B1K2C1 w - - 1 80","line":["g7f9","a5a4","c10d10"],"side":"초"},{"n":2,"fen":"4kcb2/3b1a3/4a4/4p4/3nB4/2r2P3/1P3n3/3CK4/4A4/4A4 b - - 7 48","line":["f10f5","d3f1","c5e5"],"side":"한"},{"n":2,"fen":"2b1a4/3ka4/3c5/2p1p3p/7P1/3r3b1/PP2P4/1CCA5/2R4r1/3K4c b - - 17 47","line":["d5d3","d1e1","h2h1"],"side":"한"},{"n":2,"fen":"3ac4/3a1k3/4b4/1p5p1/9/RPp1N4/1P4PP1/4K4/9/5r3 b - - 23 58","line":["e8g5","e5f7","f1d3"],"side":"한"},{"n":2,"fen":"5c3/4a4/3a1k3/2R3R1p/6N2/7P1/P3PP3/1r2cK3/9/2BAA4 w - - 0 36","line":["g7g8","f8f9","g8g9"],"side":"초"},{"n":2,"fen":"2c1rk3/3ca4/2N6/7R1/9/1P1R5/2P1PP1p1/9/4K4/4AAB2 w - - 1 63","line":["d5f5","d9f9","h7h10"],"side":"초"},{"n":2,"fen":"9/9/5k3/4R1N2/1B3pP2/1bC6/4C1P2/2r1K4/4A4/9 w - - 4 52","line":["e2d3","c3c1","e7e8"],"side":"초"},{"n":2,"fen":"9/4a4/3k1a3/3p4b/7c1/9/1b3PPPB/r8/C3A4/4K4 b - - 2 52","line":["a3a2","f4e4","a2e2"],"side":"한"},{"n":2,"fen":"5a3/3ak4/9/pp5p1/9/1R2PnP2/3cc4/1C3A3/6r2/2rNKR3 b - - 4 46","line":["g2d2","f1g1","c1d1"],"side":"한"},{"n":2,"fen":"3k5/2r4R1/3b1P3/9/7p1/2CP5/1P5P1/2cAA4/3K5/9 w - - 9 60","line":["h9c9","c3e3","c9e9"],"side":"초"},{"n":2,"fen":"3a1a1b1/3ck4/4cn3/pp1b3p1/8r/4n2p1/B2r2P2/2NC2R2/3KC4/2RA1A3 b - - 3 32","line":["d4d3","g3d3","e5f3"],"side":"한"},{"n":2,"fen":"5a3/7n1/3Rak3/2B2c3/4b4/6PP1/3PC4/3CK4/4c4/1B2br3 w - - 0 53","line":["d8e8","f8f9","e8g8"],"side":"초"},{"n":2,"fen":"r2k1a3/1C3a3/4R4/p5BR1/1N2p4/4r4/P8/9/B2K1A3/5A3 w - - 7 66","line":["b6c8","d10d9","e8h8"],"side":"초"},{"n":2,"fen":"6R2/9/4k1N2/2p3p2/1P7/6n2/9/9/5K3/3r5 w - - 4 70","line":["g10e10","e8d8","e10e9"],"side":"초"},{"n":2,"fen":"2ba2c2/4a3r/3k2n2/p3b4/1N2R2pc/2p6/PP5PP/3C1R3/2r1CK3/2BA1A3 w - - 7 33","line":["b6d5","d8e8","e6e7"],"side":"초"},{"n":2,"fen":"1bR2nb1r/4k4/5aN2/6B1p/9/1p7/1PP4PP/3NC4/r2AK4/1c3A3 w - - 6 35","line":["c10f10","e9e8","e3e1"],"side":"초"},{"n":2,"fen":"3ak4/4a4/4c4/1R1pn3p/9/4P4/7rN/4KAR2/5C3/3A5 b - - 6 48","line":["e7g6","e3d3","h4d4"],"side":"한"},{"n":2,"fen":"3k1a3/4an3/9/5P3/3pc4/3P5/5r3/3r5/5AR2/4K1C2 b - - 5 67","line":["f4e4","f2e2","e4e2"],"side":"한"},{"n":2,"fen":"4aa3/1Rn1kr3/4c4/3RC2n1/7pp/9/r1p3PP1/4BA3/2N6/3C1K3 w - - 1 39","line":["e3c6","e9f8","e7a7"],"side":"초"},{"n":2,"fen":"R2a5/4ka2c/9/2B6/2B6/9/7PP/3N1A3/4A4/4KC3 w - - 15 74","line":["c7f9","e9f10","a10d10"],"side":"초"},{"n":2,"fen":"1bC1acN2/3a3R1/4k4/9/p6p1/9/1P3PP2/9/4A4/4K4 w - - 3 55","line":["h9h8","e8e9","h8f8"],"side":"초"},{"n":2,"fen":"3akc3/9/3a4P/3R5/6B1N/1p3P3/1P6P/3K1C1R1/4A4/4A4 w - - 5 58","line":["h3h10","e10e10","h10f10"],"side":"초"},{"n":2,"fen":"2b1a4/4ak3/5c3/p2pp1p2/P8/9/3P1Bn2/c2N1NR2/R2BAK3/4A1r2 b - - 12 53","line":["g1g3","a2a1","g3g1"],"side":"한"},{"n":2,"fen":"9/3aak3/3c1n3/1B5p1/5R3/P3PCN2/2r6/4C4/4KA3/4A2c1 w - - 5 64","line":["f6f8","f9f8","g5f7"],"side":"초"},{"n":2,"fen":"3ka4/2R6/5c2n/3r3p1/7p1/3NP4/1P5PP/4CN3/3CK4/3A1A1B1 w - - 7 42","line":["d2d7","f8f1","d7d3"],"side":"초"},{"n":2,"fen":"5n3/4aa3/5k3/9/4Rb3/1PP4P1/9/5A3/3A5/4KC3 w - - 3 78","line":["f1f6","f10d9","f6f1"],"side":"초"},{"n":2,"fen":"3kc2R1/3aa4/9/9/P8/2pn5/9/4N4/1r2AK3/9 b - - 3 83","line":["e9f10","h10h1","b2e2"],"side":"한"},{"n":2,"fen":"7b1/3ak4/4c4/1p7/9/9/9/4nr3/4A4/1CN1K4 b - - 5 61","line":["b7c7","b1d1","f3e2"],"side":"한"},{"n":3,"fen":"4ca3/4k4/9/9/5c3/1P2P2P1/4P4/4r4/4N1n2/2BC1K3 b - - 1 49","line":["g2f4","d1f3","e3f3","f1e1","f3f1"],"side":"한"},{"n":3,"fen":"3a1k3/4a4/9/9/5n3/4N1n2/3R1B1PP/r8/3KAr3/4C4 b - - 3 78","line":["a3a2","f4c2","a2c2","d2d1","c2e2"],"side":"한"},{"n":3,"fen":"2Rcka2R/1r7/5a3/9/9/9/4PP3/4KCr2/2B1A4/4A4 w - - 0 77","line":["i10f10","e10f10","c10d10","f10f9","d10f8"],"side":"초"},{"n":3,"fen":"7C1/4ka3/5a3/4P4/4n1p2/R7p/9/b2A5/4A4/r2CK4 w - - 22 70","line":["a5a9","e9f10","a9a10","f10e9","a10d10"],"side":"초"},{"n":3,"fen":"3k1a1n1/2R1a4/3c5/3R5/4c4/9/PP4PP1/7r1/3CA4/3K1A3 w - - 0 58","line":["d7d8","d10e10","c9c10","e9d10","c10d10"],"side":"초"},{"n":3,"fen":"1br1a4/R8/3k1nc2/p3p4/5Np2/9/2P6/3C5/4A4/3K5 w - - 2 54","line":["f6d7","d8e8","a9a8","c10c8","a8c8"],"side":"초"},{"n":3,"fen":"2R2a3/2B3r2/3k5/9/1r2p4/9/4p3R/7N1/4A4/3AK4 w - - 0 55","line":["c10d10","d8e8","i4i8","g9g8","i8g8"],"side":"초"},{"n":3,"fen":"2bk1a3/2R6/3a1c3/3pp4/2p1cn3/3r5/PP1P2PP1/6C2/4K4/1C2AABN1 b - - 5 27","line":["f6e4","e2f3","d5f5","g4f4","f5f4"],"side":"한"},{"n":3,"fen":"5k3/3R1a3/4a4/pp3Ppp1/1nc6/b4C2R/2r1cP1PB/2N3r2/4A4/4KA3 w - - 0 39","line":["f4e4","f10e10","i5i10","f9f10","i10f10"],"side":"초"},{"n":3,"fen":"3a1k3/4a4/5c3/bp3pp2/1p5p1/1P2P4/7r1/6n2/2R1C4/3K5 b - - 1 64","line":["h4h1","d1d2","g3e4","d2d3","h1h3"],"side":"한"},{"n":3,"fen":"3a5/4ka3/4c4/7p1/9/9/P1b3b1P/4A4/1n3KR1C/1r7 b - - 5 45","line":["b2d1","f2f1","d1e3","f1f2","b1f1"],"side":"한"},{"n":3,"fen":"4ka3/4a1r2/2n5R/p3b4/1C5p1/3r3P1/1PP3P2/5K3/9/R3AA3 b - - 0 36","line":["d5d3","f3f2","e7h5","g4h4","g9g2"],"side":"한"},{"n":3,"fen":"4aa3/C8/3Rck3/1p7/p8/1P7/4PB3/5A3/9/3K5 w - - 9 71","line":["f4i6","f8f9","d8e8","a6a5","e8f8"],"side":"초"},{"n":3,"fen":"3ka4/7R1/4ac3/3b1pp2/9/5P1P1/4r4/C1c2K3/4A4/b4A3 b - - 5 71","line":["a1d3","f3f2","e4f4","e2f3","f4f3"],"side":"한"},{"n":3,"fen":"4k1R2/4ac3/3c1a3/3p5/9/9/4P4/4K4/4N4/3r5 b - - 9 53","line":["e9f10","e4d4","d1d4","g10g1","d4d3"],"side":"한"},{"n":3,"fen":"3aa4/3c1k3/9/bppN3p1/2B3C2/9/r1n4p1/3AB4/6r2/2RK1A3 b - - 5 47","line":["c4b2","d1e1","b2d3","e1d1","d9d4"],"side":"한"},{"n":3,"fen":"4k2c1/3R1a1N1/9/2B1C3b/9/1P6p/3P3P1/2r6/4AC3/3KA4 w - - 0 57","line":["d9f9","e10d10","f9f10","h10e10","f10d8"],"side":"초"},{"n":3,"fen":"3akab2/R8/3n5/1p4p2/1P2p2P1/4N4/1n2c2r1/6p2/1C3K3/4AA1b1 b - - 3 35","line":["h4f4","f2e2","f4f3","e2d2","f3d3"],"side":"한"},{"n":3,"fen":"4aa3/R8/3k5/2p3pp1/1p7/1B2R4/1P2PPP2/9/4K4/4A4 w - - 1 47","line":["a9a3","b6b5","a3d3","c7d7","d3d7"],"side":"초"},{"n":3,"fen":"1R1c1k3/9/8r/2r6/3p5/4N4/1PP4bp/3A5/4A4/4KC3 w - - 0 66","line":["b10d10","f10f9","e5f7","h4f1","d10e9"],"side":"초"},{"n":3,"fen":"1c1a1a2r/5k1c1/8n/np1p3pb/5p3/5N1B1/PP2B1PP1/3AC3R/4KC3/5A3 w - - 5 30","line":["f5h6","f6g6","i3f3","g6f6","f3f6"],"side":"초"},{"n":3,"fen":"4kabR1/4r4/4a1N2/9/pp7/9/P5RP1/6N2/r2A1A3/1bBCCK3 w - - 9 51","line":["h10g10","b1d4","g4d4","a2a1","g10f10"],"side":"초"},{"n":3,"fen":"B2kcr3/3a2c2/9/1R5pp/1B7/1P2pn2P/1P7/1R7/4A4/4KAr2 b - - 9 46","line":["g1f1","e1f1","f5g3","f1e1","f10f1"],"side":"한"},{"n":3,"fen":"2R2a1bC/r4k3/7R1/1p1bpp3/9/4c2P1/1PP6/1N7/3N1An2/3A1K1B1 w - - 5 26","line":["c10c8","e5e8","c8e8","a9a1","e8f8"],"side":"초"},{"n":3,"fen":"3ak4/R8/9/1pp5b/4p4/5P3/P1PCc4/5r1N1/6Rr1/3AK4 b - - 1 67","line":["i7g4","h3f2","h2h1","g2g1","h1g1"],"side":"한"},{"n":3,"fen":"3k2C2/2R2a1r1/4c4/6R2/2p2p3/2r6/4PP3/3AC4/9/3AK4 w - - 18 65","line":["g7d7","d10e10","c9c10","e10e9","c10d10"],"side":"초"},{"n":3,"fen":"4ck3/4a4/5a3/4C4/5p2R/b1b2p3/9/2n6/3A1K3/3A2r2 b - - 9 60","line":["c3d1","d2d1","g1d1","i6i1","d1e2"],"side":"한"},{"n":3,"fen":"4kcb2/3ca4/3Pa4/2P6/B6p1/4pp3/2R6/3AK4/2N2A2r/9 b - - 1 65","line":["i2i3","e3e2","i3d3","e2e1","d3d1"],"side":"한"},{"n":3,"fen":"2b1ka2r/5C3/6c2/2p1bR1p1/2r5p/7N1/4BP2P/4C4/4A4/3AK4 w - - 1 34","line":["e4c7","e10d10","f7f8","f10e9","f8e9"],"side":"초"},{"n":3,"fen":"4ck3/3R5/9/pp2C4/9/1P7/5r3/9/5A3/3AKC3 w - - 1 50","line":["d9d8","f10f9","f1f4","a7a6","f4f1"],"side":"초"},{"n":3,"fen":"2Rckn3/4r4/9/7p1/2N3P2/9/9/3A5/3CK4/9 w - - 0 75","line":["e2d1","e9e1","d1e1","e10e10","c10d10"],"side":"초"},{"n":3,"fen":"2Rak4/4ra1n1/4N4/3pc4/9/1PPR5/P7B/3KA4/9/4A4 w - - 3 65","line":["d5d7","e9d8","c10d10","d8d10","d7d10"],"side":"초"},{"n":3,"fen":"r1b6/3ak4/6n2/3pb1pp1/p1p6/1P7/1P1cBPP2/R1C4r1/4AN3/1c1KA3R b - - 3 23","line":["h3d3","e2d2","d3f3","d2e2","d4d8"],"side":"한"},{"n":3,"fen":"R3a4/2r6/4knrc1/7p1/8p/7P1/1PPP4B/4CR3/3AKA3/5C3 w - - 0 39","line":["f3f8","g8f8","e3e1","e8d8","f1d3"],"side":"초"},{"n":3,"fen":"r3ka1br/4a4/4b4/1R1R3N1/5P3/5c3/1PP4n1/4C4/4AK3/4A2B1 b - - 1 52","line":["i10i2","f2f1","h4f3","e2f2","i2f2"],"side":"한"},{"n":3,"fen":"3ak4/4a4/4c1n2/1R1p4p/9/3P5/7rN/4KAR2/5C3/3A5 b - - 4 47","line":["g8e7","d5e5","e7g6","e3d3","h4d4"],"side":"한"},{"n":3,"fen":"2N2a3/4a4/5k3/9/3P5/9/9/4ACc2/3K1A3/9 w - - 0 83","line":["f3f1","f8e8","d6d7","g3a3","d7e7"],"side":"초"},{"n":3,"fen":"3a1ab2/R3c1P2/3k5/1pp1B3p/9/8P/2nc5/2r6/3KA4/3CA4 b - - 0 48","line":["c3c2","d2d3","c2d2","e2d2","c4b2"],"side":"한"},{"n":3,"fen":"2Rak2r1/3c5/3a5/2B2N3/9/9/1P5P1/2NC5/3KA1R2/6B2 w - - 13 63","line":["g2g9","h10f10","g9d9","f10f7","d9d10"],"side":"초"},{"n":3,"fen":"4ckr2/n2a2R2/5a2c/bppp3P1/5N3/5N3/BP5PB/4C4/4AC3/4KA3 w - - 3 39","line":["f6e8","i8e8","f5g7","f8e9","g9f9"],"side":"초"},{"n":3,"fen":"3c1k3/4aa3/9/2p1p3p/5nB2/2P3p2/6r2/3K5/2R1A4/9 b - - 2 62","line":["f6d5","g6d4","g4d4","d3e3","d4d3"],"side":"한"},{"n":3,"fen":"CRcka4/3a5/3b5/3R2B2/4p4/5P3/2r3N2/4AK3/9/9 w - - 7 65","line":["b10c10","d10e9","c10e10","e9f9","d7f7"],"side":"초"},{"n":3,"fen":"4a4/4k1c2/2n1a4/3R5/2P6/9/6PP1/4BA3/4A4/4KCr2 w - - 3 60","line":["e3g6","e8f8","d7d8","e9f9","d8f8"],"side":"초"},{"n":3,"fen":"4kc3/9/4b4/3C5/2R2B1c1/3P4n/2P1N1P2/4C4/3AA4/4K4 w - - 5 57","line":["c6c8","h6a6","c8e8","e10d10","e8e9"],"side":"초"},{"n":3,"fen":"3akcR2/4aN3/4b4/4C4/5R2r/b6P1/2P4P1/9/4KN3/1B1AA4 w - - 1 44","line":["f6i6","d10d9","i6i10","e10e10","g10f10"],"side":"초"},{"n":3,"fen":"9/2Nk1b3/5R2C/2p1pp3/6n2/1P7/1P7/4A4/3K5/4A4 w - - 3 57","line":["f8f9","d9d8","c9e10","d8e8","f9f8"],"side":"초"},{"n":3,"fen":"1C1k1a3/CNn5R/c6n1/2p1p1p2/9/6PP1/P4B3/2b1K4/4A4/2B2A3 w - - 10 46","line":["i9c9","a8a3","b10b3","a3a5","c9c10"],"side":"초"},{"n":3,"fen":"1R7/3ka1R2/3can3/3b2B2/4p4/3P3P1/P1P6/3N5/2CKAA3/9 w - - 1 59","line":["b10b9","d9d10","g9e9","e8e9","b9b10"],"side":"초"},{"n":3,"fen":"9/5k1C1/3R5/9/2n6/9/7P1/3AC4/4A3c/3K5 w - - 5 68","line":["d8d6","c6a7","e3e1","i2a2","d6f6"],"side":"초"},{"n":3,"fen":"4c4/5k3/5aN2/9/5cp2/6n2/3P1R3/2N2A3/5K3/4A1r2 b - - 42 74","line":["g1e1","g8h10","f9e9","f2f2","g5h3"],"side":"한"},{"n":3,"fen":"2Raka3/9/9/p1p1N2C1/4r4/3B5/1PP4P1/9/3KC4/9 w - - 13 47","line":["e7c8","e6e2","d2e2","a7a6","c10d10"],"side":"초"},{"n":3,"fen":"3ka3R/4a4/4N4/b2N2BP1/3pc4/5P3/pPP6/5A3/9/4AK3 w - - 1 62","line":["i10e10","d10d9","e8c7","d9d8","e10e9"],"side":"초"},{"n":3,"fen":"1C2k4/4ac3/9/P8/2p2p3/6P2/3n4b/5R3/r2AA4/5K1c1 b - - 7 58","line":["d4f3","e2f3","a2d2","b10f10","d2d1"],"side":"한"},{"n":3,"fen":"3k5/3na4/5c3/9/1pp2N3/2n2p3/4P4/2r6/4K4/5A1C1 b - - 13 73","line":["c3d3","e2e1","c5e4","f6d5","d3f1"],"side":"한"},{"n":3,"fen":"5a3/Rn1ka4/9/4P4/9/1p2C4/4P4/1c1N5/3AK4/9 w - - 5 81","line":["d3c5","b3b6","a9b9","d9d8","c5b7"],"side":"초"},{"n":3,"fen":"C1Rak4/2n1a4/2N6/4p3p/9/1p7/2PP3P1/5NcC1/1r1AK4/5A3 w - - 8 34","line":["c10c9","d10d9","c9c10","e9d10","c10d10"],"side":"초"},{"n":3,"fen":"R2akc3/4a4/4R4/2p3p2/4C1p2/4P4/3P1C3/2c2A3/4K4/2BA5 w - - 3 41","line":["e6e9","c3c10","a10c10","g6g5","e9e6"],"side":"초"},{"n":3,"fen":"3a5/4ka3/4c4/3r5/2n6/5r3/9/5AR2/3AK4/9 b - - 5 68","line":["c6e5","e2f2","d7d2","f2f1","d2e2"],"side":"한"},{"n":3,"fen":"5k2B/4C4/9/R8/5pp2/1P7/1pPP1P1n1/9/1N2A4/3K5 w - - 0 62","line":["e9e1","f6e6","e1e4","b4b3","a7f7"],"side":"초"},{"n":3,"fen":"3k5/9/9/4P4/2c3p2/2N6/4C4/9/4AK3/4A4 w - - 13 71","line":["c5e6","c6f6","e7e8","f6f1","e8e9"],"side":"초"},{"n":4,"fen":"3ak4/5n3/6N2/1p7/1bP5r/7R1/2C3P2/9/3AA1n2/2CK5 w - - 7 66","line":["h5e5","i6e6","e5e6","f9e7","e6e7","d10e9","e7e9"],"side":"초"},{"n":4,"fen":"2ba1ab2/4kr3/c5n2/p1p1n3p/6p1c/3p5/4P1NPP/3K5/CR7/RB1AA1B2 b - - 0 20","line":["f9f3","d3d2","i6d6","e4d4","d5d4","g1d3","f3d3"],"side":"한"},{"n":4,"fen":"3c5/1R1ak2r1/3ba1R2/2N6/9/8P/B3PP3/9/r3AA3/C2CK1B2 w - - 7 56","line":["g8e8","e9f10","d1f3","d8f5","f4f5","h9f9","c7d9"],"side":"초"},{"n":4,"fen":"3akr3/1R7/4n1c2/pp2R1ppp/9/1PP2PP2/9/9/3BAA3/3CK4 w - - 1 55","line":["e7e8","f10e9","e8e9","d10e9","b9b10","e9d10","b10d10"],"side":"초"},{"n":4,"fen":"1R7/3ka4/4r4/4N1p2/7p1/9/1PPB1n3/9/3KAA3/6c1b w - - 7 47","line":["b10b9","d9d10","d4b7","d10e10","b9b10","e9d10","b10d10"],"side":"초"},{"n":4,"fen":"1br1a4/R8/3k1nc2/p2p5/5Np2/9/2P6/9/4A4/3K1C3 w - - 0 53","line":["f1d3","d7e7","f6d7","d8e8","a9a8","c10c8","a8c8"],"side":"초"},{"n":4,"fen":"5P2C/3ka3R/1R2a4/1pp6/5r3/1P3p3/5p3/3A1N3/3A5/2cK5 w - - 4 81","line":["b8b9","c1c9","b9c9","d9d8","i10i8","e9f8","c9c8"],"side":"초"},{"n":4,"fen":"5c1C1/4ka3/9/b2p3pp/5B1c1/1PR2P3/3PN4/5K3/3A2r2/4r4 b - - 5 54","line":["e1f1","f3e3","h6e6","e4g5","g2g3","g5f3","f1f3"],"side":"한"},{"n":4,"fen":"4kc3/4aa3/3c5/p1r4n1/4pp3/1R7/1C1N1PP2/3CB4/4A1bR1/4KAr2 b - - 28 53","line":["c7c1","e2d1","c1d1","e1d1","g1f1","d1d2","f1d3"],"side":"한"},{"n":4,"fen":"3a5/2Rn5/4k4/2p1n3R/1p2p2r1/3P2P2/PP2CB3/3N5/3K3c1/3AAC3 w - - 6 38","line":["c9c8","e8e9","c8f8","e9e10","i7e7","d9e7","f8f10"],"side":"초"},{"n":4,"fen":"2Rcka2R/1r2a4/9/9/6N2/9/4PP3/4KCr2/2B1A4/4A4 w - - 1 76","line":["g6f8","e9f8","i10f10","e10f10","c10d10","f10f9","d10f8"],"side":"초"},{"n":4,"fen":"3ka4/6c2/2n1a4/5R3/2P6/9/6PP1/4BA3/4A4/4KCr2 w - - 1 59","line":["f7d7","d10e9","e3g6","e8f8","d7d8","e9f9","d8f8"],"side":"초"},{"n":4,"fen":"4k4/4aa3/8R/4p4/9/1P3c3/1P7/r3c4/3R1K3/9 b - - 1 59","line":["f5f10","f2e2","e3e8","i8e8","a3f3","e2e1","f3f1"],"side":"한"},{"n":4,"fen":"1n2kr3/4c1P2/R7c/5N3/9/9/1p1PP4/3AC4/4A4/4K4 w - - 16 78","line":["a8a10","e10d10","a10b10","d10d9","b10f10","e9a9","f10d8"],"side":"초"},{"n":4,"fen":"3a5/4a1r2/5k3/bPp4p1/1R3p3/6p2/4P1P2/6rc1/3AA4/4CK3 w - - 0 51","line":["b6f6","f8e8","e2f3","e8d8","f6d6","c7d7","d6d7"],"side":"초"},{"n":4,"fen":"4ak3/4n3R/9/3ppp3/8p/cN7/1n3PP2/5K3/r2A2r2/4A1B2 b - - 5 60","line":["g2g3","f3e2","g3d3","e2f2","a2d2","e1e2","d2e2"],"side":"한"},{"n":4,"fen":"1nba1a1br/3ck4/r3c4/p1p1p1p1p/7C1/2N6/1PP2n1P1/4B3R/1C1KA4/R2A3N1 b - - 7 14","line":["a8d8","c5d7","d8d7","c4d4","d7d4","e2d3","d4d3"],"side":"한"},{"n":4,"fen":"3k5/2Na5/9/4R4/r8/9/5P3/3N5/4KA3/3CA4 w - - 1 79","line":["c9b7","a6a2","d3b2","d9e9","b7d8","e9d9","d8b9"],"side":"초"},{"n":4,"fen":"3rkar2/1P2a4/4b4/1ppp5/2n6/5n3/2P1P2PP/3NB3C/4A4/R2AK3c b - - 5 24","line":["g10g1","e2f1","f5g3","i3i10","f10f9","a1b1","g1f1"],"side":"한"},{"n":4,"fen":"2R3Rb1/4ak3/3cn4/r8/1pb6/5P3/1P2P1P2/3K1N3/4A4/9 b - - 6 51","line":["e8d6","e4d4","d6f5","d4e4","a7d7","f3d4","d7d4"],"side":"한"},{"n":4,"fen":"3aak3/8R/5n3/p2p3p1/3P3p1/6r2/9/3CA1r2/5K3/3A5 b - - 3 46","line":["g3g2","f2f1","g2g1","f1f2","g5g2","f2f3","g1f1"],"side":"한"},{"n":4,"fen":"3ca4/3ak4/4N3c/9/2R1N3p/5P1b1/6P2/4CK3/7r1/3AA4 w - - 3 65","line":["e6g5","e9f9","e8g7","f9f10","c6f6","f10e9","g7e6"],"side":"초"},{"n":4,"fen":"4kc3/3aa2r1/4c4/p8/5N1p1/9/1PP2p1RP/9/1R2AK3/2CA2r2 b - - 1 42","line":["f10f5","e2f3","g1g2","f2f1","f4f3","f1e1","g2g1"],"side":"한"},{"n":4,"fen":"4ck3/3a5/3a5/6R2/2N6/P3P1B2/8P/3C5/3n1K3/9 w - - 7 59","line":["c6e7","e10e5","g7g10","f10e9","e7g8","e9f9","g10f10"],"side":"초"},{"n":4,"fen":"2ba5/8R/5k3/1p2c1B2/4p4/r1p6/1P4p2/9/3NAK3/5A3 w - - 0 39","line":["g7i10","f8e8","i9i8","e8e9","i8f8","e9e10","i10g7"],"side":"초"},{"n":4,"fen":"2R6/3kr4/4a4/p1pBR4/8p/3c5/3BP2P1/3NCN3/2r2A3/4KA3 w - - 1 52","line":["c10c9","d9d8","c9e9","d8e9","e7e8","e9d10","e8e9"],"side":"초"},{"n":4,"fen":"3k1a3/2n2n3/2N1R4/9/9/3pP2P1/9/3A5/3KA4/9 w - - 0 74","line":["e5d5","f9h10","e8d8","d10e10","d8d9","c9a8","d9d10"],"side":"초"},{"n":4,"fen":"3kc2b1/4a3r/c2a2Rn1/1pp6/6p2/r8/2P1P2P1/2N1CB3/3R5/3AKA1B1 w - - 14 29","line":["g8d8","e9d8","d2d8","i9d9","d8f8","d9e9","f8e9"],"side":"초"},{"n":4,"fen":"3ck4/4a3R/4a4/9/4p4/3p1P3/5r3/4K4/3A5/9 b - - 1 80","line":["f4e4","e3f3","d10f8","f5g5","e6f6","g5f5","f6f5"],"side":"한"},{"n":4,"fen":"3bka3/5a3/5r3/3N2B2/pp5R1/2P2PN2/8P/3C5/4A4/3BKA3 w - - 23 64","line":["d7c9","e10e9","h6e6","f8e8","e6e8","e9d9","c9d7"],"side":"초"},{"n":4,"fen":"4k4/3b5/2R1a4/9/9/3p5/9/2R6/3N5/r2KA4 w - - 3 71","line":["c3c1","a1a2","c8e8","e10f10","e8f8","f10e10","c1c10"],"side":"초"},{"n":4,"fen":"3ac1b2/5k3/5a3/1pp4p1/9/3r3P1/P3B3P/1n2C4/4K2C1/3AA4 b - - 3 46","line":["b3d4","e2d3","d4b5","d3e2","b5c3","e2f3","d5f5"],"side":"한"},{"n":4,"fen":"3c5/3aak3/9/5p2p/9/2b6/9/4CA3/8r/4K1R2 b - - 21 45","line":["i2d2","g1g9","f9f10","e1f1","d2d1","f1f2","d1f3"],"side":"한"},{"n":4,"fen":"3k1a2R/4b4/9/9/4r4/4B4/1p5PP/3A5/4A4/4K4 w - - 0 59","line":["i10f10","d10d9","e5b7","d9d8","f10d10","d8e8","d10e9"],"side":"초"},{"n":4,"fen":"4kc3/3aa4/4c4/1n1pb3p/9/7PP/1PP6/3r1r3/3RA1R2/3K2C2 b - - 5 53","line":["e8e2","d2d3","f3d3","d1e1","e2e8","g2e2","d3e2"],"side":"한"},{"n":4,"fen":"4ka3/3ca4/9/b1N6/P1C1R3c/9/2PCP2n1/9/3KAr3/9 b - - 7 67","line":["h4f3","d2d1","f3d4","e2d3","f2f1","d1d2","f1d3"],"side":"한"},{"n":4,"fen":"3a1kr2/3na4/5c1C1/3p1p3/7p1/2P1P4/1p7/9/9/3AKArR1 b - - 7 55","line":["g1h1","e1e2","h1f1","e2d2","g10g2","d1e2","f1e2"],"side":"한"},{"n":4,"fen":"2b1ck1b1/4a1R2/5a3/5c2r/1p3R3/9/1PP4P1/5C3/4AN3/4CK3 w - - 6 57","line":["g9e9","f8e9","f6f7","e9f9","f7e7","f9e9","e7e9"],"side":"초"},{"n":4,"fen":"8n/2c1k4/6P2/1c1C5/3BN4/2p6/9/3A5/4A4/3K5 w - - 0 82","line":["g8f8","e9f10","e6d8","i10h8","d6g8","c9c1","f8f9"],"side":"초"},{"n":4,"fen":"1C2k4/4ac3/4c4/9/9/6P1P/1P2R4/1C3K3/1N2A1rr1/9 b - - 7 62","line":["e8e3","e4e9","e10e9","e2f2","g2f2","f3e3","f2e2"],"side":"한"},{"n":4,"fen":"4a4/2r1ka3/2c1c4/1pp2r1R1/9/P1P2P3/3P3P1/4Rb3/3CC4/3K1A3 w - - 0 57","line":["e3e8","e9e8","f5e5","f7e7","h7e7","e8f8","e7f7"],"side":"초"},{"n":4,"fen":"3a5/4k2C1/4c3C/1Pp4np/4p1n2/3N1P2b/P8/3N5/2R2K2c/1B4r2 b - - 4 42","line":["h7g5","f5g5","i5g2","f2f3","g1d1","c2e2","d1e2"],"side":"한"},{"n":4,"fen":"3k4B/5R3/3rc4/1p2p4/3p2p2/9/1n4rb1/C4K3/3B5/3AC4 b - - 3 56","line":["b4d3","a3e3","d3e5","f3f2","g4g2","f2f1","g2e2"],"side":"한"},{"n":4,"fen":"6R2/3aak3/4b4/4p3p/4P1N2/9/P2n5/5n3/9/3KAA2c w - - 8 48","line":["g6h8","f9f8","g10g8","f8f9","g8g9","f9f10","g9g10"],"side":"초"},{"n":4,"fen":"4ka3/4a3R/1n7/5c3/4R4/9/4B4/5A3/p2CK4/3A5 w - - 7 73","line":["e4g7","e10d10","e6d6","e9d8","d6d8","b8d9","d8d9"],"side":"초"},{"n":4,"fen":"2C1a4/3ak4/1cc1b4/7R1/9/PB7/1P7/4B4/4AA3/3K1C3 w - - 3 59","line":["h7h9","e9d10","f1d3","d9e9","b5d8","e9d9","h9d9"],"side":"초"},{"n":4,"fen":"1R2a4/3k2bR1/3can3/3b2B2/4p4/3P3P1/P1P6/3N5/2CKAA3/9 w - - 7 58","line":["h9g9","e10e9","b10b9","d9d10","g9e9","e8e9","b9b10"],"side":"초"},{"n":4,"fen":"3R5/3bka3/8B/p4p3/4P4/1B4P2/1P2c4/1C7/3r5/2rAKA1R1 b - - 4 49","line":["e9d10","h1h10","d10e9","h10f10","f9f10","b4a4","c1d1"],"side":"한"},{"n":4,"fen":"2b1a4/4ak3/5c3/p2pp1p2/P8/9/3P1B3/c2N1N2R/R2BA1rn1/4AK3 b - - 8 51","line":["g2g1","f1f2","h2g4","i3g3","g1g3","a2a1","g3g1"],"side":"한"},{"n":4,"fen":"1rb1ka3/9/2R6/1p7/9/5p3/1PPP5/4C4/3CK4/c1BA1A3 w - - 9 56","line":["c8d8","c10a7","d4e4","f5e5","e4e5","f10e9","d8e9"],"side":"초"},{"n":4,"fen":"R4a3/3nk1N2/9/1p1p2p2/9/2P2n3/3r3P1/5A3/3BK4/cr3A3 b - - 6 73","line":["d4d3","e2d3","b1b3","d3e2","f5d4","e2f2","b3f3"],"side":"한"},{"n":4,"fen":"2rak4/1b2a4/4c1n2/3Nb4/3n5/3PP1R2/PP6r/4B4/5A3/3K1A3 b - - 6 39","line":["i4d4","d1e2","c10c2","e2e1","c2c1","e1e2","c1d1"],"side":"한"},{"n":4,"fen":"4ck3/4a4/5a3/4C1r2/5p2R/b1b2p3/9/2n6/3A5/3A1K3 b - - 7 59","line":["g7g1","f1f2","c3d1","d2d1","g1d1","i6i1","d1e2"],"side":"한"},{"n":4,"fen":"B3a4/3ak1C2/2R6/3ppn3/4p4/3P5/1P2P4/4n2r1/4CK3/3AA4 b - - 1 47","line":["f7g5","g9g3","h3g3","c8d8","d9d8","e2g2","g3g2"],"side":"한"},{"n":4,"fen":"3R5/5k3/2N1r4/2B6/4b4/p5b2/2p6/9/4A4/4KAc2 w - - 7 75","line":["f1f2","g1g9","d10d8","f9f9","c8d10","f9f8","d8f10"],"side":"초"},{"n":4,"fen":"c2C1k2c/r2aan3/2n6/5p3/1p7/4p2P1/9/2r6/1R1KA2B1/3AC4 b - - 1 53","line":["d9d10","h2f5","a9d9","f5d8","d9d8","e2d3","c3d3"],"side":"한"},{"n":4,"fen":"3k5/2r1a4/3C5/4R1B2/3p5/9/3P5/2N6/4A4/3K1A3 w - - 5 67","line":["d8d5","d6d5","e7d7","e9d8","d7d8","c9d9","d8d9"],"side":"초"},{"n":4,"fen":"4k4/3a3R1/1c5n1/2B2b1pp/9/2P2C3/2PP1N1bP/1r7/9/1B1AK4 w - - 1 45","line":["h9d9","b8b1","d1e2","b3b8","d9d8","b8c8","d8f10"],"side":"초"},{"n":4,"fen":"3a5/4k3c/4ba3/5R1pp/4p1B2/9/1PP2PPP1/5C3/4A4/5K3 w - - 3 42","line":["f7f8","e9d9","f8e8","e6f6","f3d1","i9i1","c4d4"],"side":"초"},{"n":4,"fen":"3kcn3/4aa3/3r5/3P5/4n4/9/9/4CR3/3AKR3/2r6 b - - 6 61","line":["e6d4","e2d3","c1c3","e3c3","d4b3","f2f1","d8d7"],"side":"한"},{"n":4,"fen":"3aca3/1bC6/3ck4/6Bp1/3p2p2/2r6/3B3b1/5A3/3K4N/4A4 b - - 0 37","line":["c5c4","g7e10","c4d4","d2e2","d4d2","e2e3","d2d3"],"side":"한"},{"n":4,"fen":"3a4R/5kc2/3a1n3/1p2CN2N/p3P4/1n7/6r2/9/9/3K1R3 w - - 15 74","line":["f7h8","f9e9","f1f8","e9f8","i10f10","f8e8","e7e5"],"side":"초"},{"n":4,"fen":"5a3/3ka4/5nC2/7p1/4p4/p3c4/1b2p4/4B1RC1/5c3/4KA2r b - - 3 51","line":["f2f9","g8g1","i1g1","g3g1","e4e3","f1e2","e3e2"],"side":"한"},{"n":4,"fen":"5a1C1/2Rak4/1c1nc4/4p1pp1/9/9/P1p2b3/3A5/1r2A4/3K5 b - - 12 48","line":["b2b3","d3e3","b3e3","c9d9","e9d9","h10h1","e3e2"],"side":"한"},{"n":4,"fen":"4kc1b1/9/9/3C5/2R2B1c1/3PC3n/2P1N1P2/9/3AA4/4K4 w - - 3 56","line":["e5e3","h10e8","c6c8","h6a6","c8e8","e10d10","e8d8"],"side":"초"},{"n":4,"fen":"5a3/9/3nk4/5b1p1/6p2/b3P4/4B4/r8/3KAC3/9 b - - 6 46","line":["f7c5","e5d5","a3a2","e4b2","a2b2","d2d1","b2e2"],"side":"한"},{"n":4,"fen":"3aa2n1/4k4/3n1c1c1/1ppbp1pp1/9/3PP2C1/1P3rCPP/r1N5N/3K5/1RB1AAB1R b - - 12 16","line":["f4d4","d2e2","a3c3","b1a1","d4d3","e2f2","d3f3"],"side":"한"},{"n":4,"fen":"4k4/3Rna3/4b4/p1pB2pp1/6n2/3CP4/3Bc1N1r/r8/4A4/4KAR2 w - - 0 36","line":["e1d1","a3a1","d1d2","a1d1","d2d1","i4i1","d9d10"],"side":"초"},{"n":4,"fen":"2R6/1r1ka4/3nb4/3RN1B2/c1p6/1P7/2N2PPP1/9/4A4/2BCK4 w - - 3 51","line":["d7d8","d9d8","e7c6","d8d9","c6d8","d9d8","g7d5"],"side":"초"},{"n":4,"fen":"1R7/3kBr3/r8/5P3/9/3b5/6P1P/3AN4/5A3/4CK3 w - - 5 56","line":["b10b9","d9d8","f7f8","f9f8","e9g6","f8f6","b9e9"],"side":"초"},{"n":4,"fen":"2Rckn3/r3a4/3P5/7p1/2N3P2/9/9/3A5/3CK4/9 w - - 7 74","line":["d8e9","a9e9","e2d1","e9e1","d1e1","e10e10","c10d10"],"side":"초"},{"n":4,"fen":"2Ra3r1/3ck1N2/3a5/2B6/9/9/1P5P1/2NC5/3KA1R2/6B2 w - - 11 62","line":["g9f7","e9e10","g2g9","h10f10","g9d9","f10f7","d9d10"],"side":"초"},{"n":5,"fen":"5c1C1/4ka3/6r2/b2p3pp/5B1c1/1PR2P3/3PN4/9/3A1K3/4r4 b - - 3 53","line":["g8g2","f2f3","e1f1","f3e3","h6e6","e4g5","g2g3","g5f3","f1f3"],"side":"한"},{"n":5,"fen":"3k5/4a1R2/3r1c3/pp4BB1/8r/9/1PPN5/1C2b1N2/2b1A4/3RK4 w - - 4 51","line":["g9g10","e9f10","g10f10","d8f10","d4e6","d10e9","d1d8","e9f9","d8f8"],"side":"초"},{"n":5,"fen":"R1ck5/4r4/4a4/p1pBR4/8p/3c5/3BP2P1/3NCN3/2r2A3/4KA3 w - - 17 51","line":["a10c10","d10d9","c10c9","d9d8","c9e9","d8e9","e7e8","e9d10","e8e9"],"side":"초"},{"n":5,"fen":"4kc3/3aa2r1/4c1r2/p8/5N1p1/9/1PP2p1RP/9/1R2A4/2CA1KB2 b - - 2 41","line":["g8g1","f1f2","f10f5","e2f3","g1g2","f2f1","f4f3","f1e1","g2g1"],"side":"한"},{"n":5,"fen":"3a5/3k5/4R2P1/1N2N4/1p7/9/1PP1C4/9/9/3AK3r w - - 1 56","line":["e1e2","i1i2","e2d3","i2i3","d3d2","i3i2","d1e2","i2i1","e8a8"],"side":"초"},{"n":5,"fen":"3b1a3/4ka3/5r3/6B2/pp5R1/2P1NPN2/8P/3C5/4A4/3BKA3 w - - 21 63","line":["e5d7","e9e10","d7c9","e10e9","h6e6","f8e8","e6e8","e9d9","c9d7"],"side":"초"},{"n":5,"fen":"1R3P2C/4a3R/3ka4/1pp6/5r3/1P3p3/5p3/3A1N3/3A5/2cK5 w - - 2 80","line":["b10b8","c1c8","b8c8","d8d9","c8c9","d9d8","i10i8","e9f8","c9c8"],"side":"초"},{"n":5,"fen":"3aak3/8R/5n3/p2p3p1/3P3p1/6r2/6r2/3CAK3/9/3A5 b - - 1 45","line":["g4g3","f3e2","g3g2","e2e1","g2g1","e1e2","g5g2","e2f3","g1f1"],"side":"한"},{"n":5,"fen":"2ba3r1/4a4/4kc3/c2p4p/2P2P3/3RC1P2/P2B1B3/9/4K4/4AA3 w - - 4 38","line":["f6e6","c10e7","e6f6","e7h5","f6e6","a7e7","e6e7","e8d8","d5d7"],"side":"초"},{"n":5,"fen":"2bk5/9/3N5/p5c2/9/2n2p3/P2Rr1PP1/2NA5/9/3K5 w - - 2 82","line":["d8b9","d10e9","d4d8","e9f9","b9d10","e4e10","c3d5","f9f9","d5e7"],"side":"초"},{"n":5,"fen":"1R7/3ka4/8r/6p2/2N4p1/9/1PPB1n3/9/3KAA3/6c1b w - - 1 44","line":["c6e7","i8e8","b10b9","d9d10","d4b7","d10e10","b9b10","e9d10","b10d10"],"side":"초"},{"n":5,"fen":"1R2a4/3ka1bR1/3c1n3/3b5/4p4/3P3P1/P1P5B/3N5/2CKAA3/9 w - - 5 57","line":["i4g7","e9e8","h9g9","e10e9","b10b9","d9d10","g9e9","e8e9","b9b10"],"side":"초"},{"n":5,"fen":"3ak2r1/1R7/4n1c2/pp2b1ppp/9/1PP2PP2/9/4R4/3BAA3/3CK4 w - - 1 54","line":["e3e7","h10f10","e7e8","f10e9","e8e9","d10e9","b9b10","e9d10","b10d10"],"side":"초"},{"n":5,"fen":"3ak1b2/4a4/R8/3pppp2/9/5P3/PP2n3P/3ACAn2/5KNr1/9 b - - 6 42","line":["h2g2","f2f1","g2g1","f1e2","g1f1","e2d2","f1f3","a8a5","g3f1"],"side":"한"},{"n":5,"fen":"3k1a3/n3a4/6R2/bp1p1r1p1/7P1/9/4B4/C2A5/2pN5/c3K1B2 b - - 11 69","line":["f7f2","d3e2","c2c1","e2d1","f2d2","g8d8","e9d8","a3a8","d2d1"],"side":"한"},{"n":5,"fen":"R2a5/3a1k2r/4Rc3/1pp1b2p1/1r2C4/4PN1p1/1PP5P/5N3/4A4/2B1K2B1 w - - 3 34","line":["e8f8","f9f8","a10a8","f8f9","f5e7","f9f10","a8f8","i9f9","f8f9"],"side":"초"},{"n":5,"fen":"9/5k3/2N2a3/pp5R1/9/1P6p/9/4A4/2n1A4/3K5 w - - 14 81","line":["h7h9","f9f10","h9h8","f8e9","h8h10","f10f9","h10h9","f9f8","h9e9"],"side":"초"},{"n":5,"fen":"1r1akcR2/2B2a3/2n6/6BC1/2N1p4/5PP2/RP2N4/4C4/4AK3/4A1r2 w - - 3 57","line":["c6d8","d10d9","e4c5","e6f6","c5e6","e10d10","d8f9","d9e9","g10f10"],"side":"초"},{"n":5,"fen":"9/R2ka4/9/1p1pb4/9/5P3/1P7/4p4/2cK5/4r4 b - - 17 60","line":["d9d8","a9a8","d8d9","a8a9","d9d8","a9a8","d8d9","a8a1","e1e2"],"side":"한"},{"n":5,"fen":"5k2n/2c1a4/3P2P2/1c1C5/3BN4/2p6/9/3A5/4A4/3K5 w - - 5 81","line":["d8e9","f10e9","g8f8","e9f10","e6d8","i10h8","d6g8","c9c1","f8f9"],"side":"초"},{"n":5,"fen":"5a1C1/2Rak4/1c1nc4/4p1pp1/9/9/P1p2b3/3A5/3KA4/1r7 b - - 10 47","line":["b1b2","d2d1","b2b3","d3e3","b3e3","c9d9","e9d9","h10h1","e3e2"],"side":"한"},{"n":5,"fen":"2ba1ab2/4kr3/c5n2/p1p1n3p/6p1c/3p5/4P1NPP/r2N5/CR2K4/RB1AA1B2 b - - 3 19","line":["a3d3","e2d3","f9f3","d3d2","i6d6","e4d4","d5d4","g1d3","d4d3"],"side":"한"},{"n":5,"fen":"3a1kr2/3na4/5c1C1/3p1p3/7p1/2P1P4/1p7/6r2/4A4/3AK2R1 b - - 5 54","line":["g3g1","e2f1","g1h1","e1e2","h1f1","e2d2","g10g2","d1e2","f1e2"],"side":"한"},{"n":5,"fen":"3k5/4a4/6C2/4b1p1p/9/9/4cR1P1/2N1pB2r/5K3/4A4 b - - 8 41","line":["e7c4","c3e2","e3f3","f2f1","f3f2","f4f2","i3i1","g8g1","i1g1"],"side":"한"},{"n":5,"fen":"3k3c1/3a5/9/3P1p3/9/4PC3/4C4/5K3/4A4/5A3 w - - 20 73","line":["f5d5","h10a10","d7d8","a10f10","f3e3","f10b10","d5d9","b10e10","d9d1"],"side":"초"},{"n":5,"fen":"4k4/3b5/r3a4/9/2R6/3p5/9/2R6/3N5/3KA4 w - - 1 70","line":["c6c8","a8a1","c3c1","a1a3","c8e8","e10f10","e8f8","f10e10","c1c10"],"side":"초"},{"n":5,"fen":"3ck4/4a4/5ac2/6pp1/9/9/4R1b2/4B3b/3K1A3/2N5r b - - 3 62","line":["g4d6","c1d3","g8g2","f2f3","i1f1","e4e9","f8e9","d2d2","f1d3"],"side":"한"},{"n":5,"fen":"5k3/3aa1R2/4b4/4p3p/4P1N2/9/P2n5/5n3/9/3KAA2c w - - 6 47","line":["g9g10","f10f9","g6h8","f9f8","g10g8","f8f9","g8g9","f9f10","g9g10"],"side":"초"},{"n":5,"fen":"4ka2R/3c5/2r1b4/5N1C1/4R2c1/1pn6/6PP1/4B4/4A4/4KA3 w - - 1 36","line":["f7g9","e10e9","i10f10","e9f10","e6f6","f10e9","e3g6","e9d10","f6f8"],"side":"초"},{"n":5,"fen":"1C2k4/5c3/4ca3/9/9/5P2P/1P2R4/1C3K3/1N2A1rr1/9 b - - 9 63","line":["f8e9","f5g5","e8e3","e4e9","e10e9","e2f2","g2f2","f3e3","f2e2"],"side":"한"},{"n":5,"fen":"5a3/3ka4/5nC2/7p1/4p4/p3c4/1b3p3/6RC1/5c3/1B2KA2r b - - 1 50","line":["f4e4","b1e3","f2f9","g8g1","i1g1","g3g1","e4e3","f1e2","e3e2"],"side":"한"},{"n":5,"fen":"3a5/4ka3/4c4/4b2p1/9/9/P5b1P/9/4A1R1C/1r1n1K3 b - - 1 43","line":["d1b2","f1f2","e7c4","e2e3","b2d1","f2f1","d1e3","f1f2","b1f1"],"side":"한"},{"n":5,"fen":"3a5/4k2C1/4c3C/1Pp4np/4p1n2/3N1P2b/P8/3N5/2R3r1c/1B3K3 b - - 2 41","line":["g2g1","f1f2","h7g5","f5g5","i5g2","f2f3","g1d1","c2e2","d1e2"],"side":"한"},{"n":5,"fen":"3ak4/7R1/1c5n1/2p2b1pp/9/2P2C3/2PPBN1bP/1r7/9/1B1AK4 w - - 0 44","line":["e4c7","d10d9","h9d9","b8b1","d1e2","b3b7","d9d8","b7c7","d8f10"],"side":"초"},{"n":5,"fen":"c2c1k2R/r2aan3/2n6/5p3/1p7/4p2P1/9/2rC5/1R1KA2B1/3AC4 b - - 1 52","line":["d10i10","d3d10","d9d10","h2f5","a9d9","f5d8","d9d8","e2d3","c3d3"],"side":"한"},{"n":5,"fen":"4k4/R3na3/4b4/p1pB2pp1/6n2/3CP4/c2BP1N1r/r8/4A4/4KAR2 w - - 5 35","line":["a9d9","a4e4","e1d1","a3a1","d1d2","a1d1","d2d1","i4i1","d9d10"],"side":"초"},{"n":5,"fen":"1b2kab2/4a4/1n1r5/R3c1p2/9/4BR3/1PP3P2/4BC3/1c2K4/4A3r b - - 10 42","line":["i1i2","e2f1","d8d2","f5f10","e9f10","a7e7","g10e7","f3a3","d2f2"],"side":"한"},{"n":5,"fen":"5kn2/6r2/5a3/1p5R1/2P5P/9/1P1PB4/4CN3/1N2A2C1/5K3 w - - 3 46","line":["h2h10","f10f9","e4h6","g10e9","h7h8","f9f10","h8f8","g9f9","f8f9"],"side":"초"},{"n":6,"fen":"3ka4/4a1bR1/3c1n3/3b5/1R2p4/3P3P1/P1P5B/3N5/2CKAA3/9 w - - 3 56","line":["b6b10","d10d9","i4g7","e9e8","h9g9","e10e9","b10b9","d9d10","g9e9","e8e9","b9b10"],"side":"초"},{"n":6,"fen":"9/3ka1R2/3r1c3/pp5B1/8r/9/1PPNB4/1C2b1N2/2b1A4/3RK4 w - - 2 50","line":["e4g7","d9d10","g9g10","e9f10","g10f10","d8f10","d4e6","d10e9","d1d8","e9f9","d8f8"],"side":"초"},{"n":6,"fen":"2ba3r1/4a4/4kc3/c3p3p/2P2P3/1C1R2P2/P2B1B3/9/4K4/4AA3 w - - 2 37","line":["b5e5","e7d7","f6e6","c10e7","e6f6","e7g4","f6e6","a7e7","e6e7","e8d8","d5d7"],"side":"초"},{"n":6,"fen":"4ka3/4a1r2/2n5R/p3b4/1C1r3p1/3C3P1/1PP2pP2/9/9/R2KAA3 b - - 4 34","line":["d6d5","c4d4","d5d4","d1e2","f4f3","e2f3","d4d3","f3f2","e7h5","g4h4","g9g2"],"side":"한"},{"n":6,"fen":"3k5/1R2a4/8r/6p2/2N4p1/9/1PPB1n3/9/3KAA3/6c1b w - - 3 45","line":["b9b10","d10d9","c6e7","i8e8","b10b9","d9d10","d4b7","d10e10","b9b10","e9d10","b10d10"],"side":"초"},{"n":6,"fen":"2R3Rb1/4ak3/3cn4/8r/1pb6/5P3/1PP3P2/3K1N3/4A4/9 b - - 2 49","line":["i7d7","f3d4","d7d4","d3e3","d4e4","e3d3","e8d6","c4d4","e4d4","d3e3","d4d3"],"side":"한"},{"n":6,"fen":"9/5k3/R3ca3/1r6N/9/5B3/1p3P1P1/5K3/4A4/4CA3 w - - 13 77","line":["a8a9","f9f10","i7h9","f10e10","a9a10","b7b10","a10b10","e10e9","b10f10","e9d9","f10d8"],"side":"초"},{"n":6,"fen":"3R5/9/4k1r2/3p5/p8/2PP3r1/P5b2/2C2p3/4A3R/2BK1c3 w - - 0 44","line":["i2i10","f3e2","d1e2","h5h2","e2e3","h2h3","c3h3","g8f8","i10e10","f8e9","d10e9"],"side":"초"},{"n":6,"fen":"3a5/4k2C1/4c3C/1Pp4np/4p1n2/3N1P2b/P5r2/3N5/2R2K2c/1B7 b - - 0 40","line":["g4g2","f2f1","g2g1","f1f2","h7g5","f5g5","i5g2","f2f3","g1d1","c2e2","d1e2"],"side":"한"},{"n":7,"fen":"4ka3/4a1r2/2n5R/p3b4/1C2r2p1/7PC/1PP2pP2/9/9/R2KAA3 b - - 2 33","line":["e6d6","i5d5","d6d5","c4d4","d5d4","d1e2","f4f3","e2f3","d4d3","f3f2","e7h5","g4h4","g9g2"],"side":"한"}];
+const STN=Math.floor(STG.length/3);
+const stagePuz=k=>STG.slice(k*3,k*3+3);
+const ENDG=[{"n":1,"fen":"3c1k3/3R5/5a3/2B6/7p1/9/9/9/5K3/9 w - - 2 79","line":["d9d10"],"side":"초"},{"n":1,"fen":"3a1k3/8R/9/9/9/3p5/9/4r4/7r1/3C1K3 b - - 1 78","line":["h2e2"],"side":"한"},{"n":1,"fen":"9/2R6/3k5/9/9/3r5/7P1/3N5/4AA3/3KC4 w - - 5 67","line":["c9e9"],"side":"초"},{"n":1,"fen":"4R4/9/3k2N2/2p3p2/1P7/6n2/9/9/5K3/3r5 w - - 6 71","line":["e10e9"],"side":"초"},{"n":1,"fen":"4kc3/4a4/5a3/3p5/1p7/9/9/5r3/5n3/4KR3 b - - 5 77","line":["f3d1"],"side":"한"},{"n":1,"fen":"3k5/3a5/9/2N6/3n5/2P6/4C2c1/3C1A3/4K4/9 w - - 13 85","line":["c7e8"],"side":"초"},{"n":1,"fen":"4ka3/4a4/9/3p5/1n7/9/3n5/9/2rr5/4K1R2 b - - 1 55","line":["c2c1"],"side":"한"},{"n":1,"fen":"3k5/9/3P4R/5N3/5c3/4C4/2P6/2c6/4K4/3A5 w - - 1 58","line":["d8e9"],"side":"초"},{"n":1,"fen":"3ack3/4a4/9/2Pr5/9/9/9/8C/6n2/5KN2 b - - 0 85","line":["d7f7"],"side":"한"},{"n":1,"fen":"5r3/9/3k5/2N1R4/9/5b3/2n6/9/4AA3/4KC3 w - - 6 55","line":["e7e8"],"side":"초"},{"n":1,"fen":"4aa3/5k3/3R2P2/9/5r3/9/7P1/9/3A1A3/3C1K3 w - - 5 61","line":["g8g9"],"side":"초"},{"n":1,"fen":"3a5/9/1P1Pbk3/6N2/4C4/3c5/9/4A4/4A4/4K4 w - - 2 80","line":["d8e8"],"side":"초"},{"n":1,"fen":"4a4/9/3k1a3/p2C5/6b2/9/9/3C5/1r2R2r1/3K5 b - - 3 74","line":["b2e2"],"side":"한"},{"n":1,"fen":"3kc4/3ca4/9/3b5/7P1/8C/6r2/5A3/3C5/3K5 b - - 5 81","line":["g4g1"],"side":"한"},{"n":1,"fen":"9/4ak3/9/9/p3p4/9/1P7/C2n5/6r2/2r1AK3 b - - 5 77","line":["c1e1"],"side":"한"},{"n":1,"fen":"5R3/3c5/4k4/8n/9/9/3BP2P1/3C5/9/4KA1r1 w - - 1 68","line":["f10d8"],"side":"초"},{"n":1,"fen":"5R3/3k5/3r5/2b3P2/8p/3B5/9/3CA4/9/3AK4 w - - 10 74","line":["f10d8"],"side":"초"},{"n":1,"fen":"5R3/C2k5/9/2pr5/4c4/1N1n5/9/3C5/4A4/5K3 w - - 9 85","line":["b5c7"],"side":"초"},{"n":1,"fen":"c4k3/3a5/9/5C2p/9/3PP4/4C4/4K4/4AA3/9 w - - 1 69","line":["f7f1"],"side":"초"},{"n":1,"fen":"4c4/5k3/3R5/p3C4/1p7/1P7/5C3/9/5A3/3AK4 w - - 1 52","line":["f4f1"],"side":"초"},{"n":1,"fen":"4k4/9/4ca3/7p1/5c3/8P/2b6/2n3nN1/1C7/4K4 b - - 7 74","line":["c4e7"],"side":"한"},{"n":1,"fen":"9/3k5/3a1R3/2n6/7p1/5NP2/7P1/9/2bA1K3/3C5 w - - 12 52","line":["f8d8"],"side":"초"},{"n":1,"fen":"4a4/3ka4/4c4/4b4/2pc3R1/9/9/5K1C1/4N4/3r5 b - - 3 53","line":["d1e2"],"side":"한"},{"n":1,"fen":"3a4R/3c5/3k5/4R3p/1pb6/9/6PP1/9/4A4/4K4 w - - 3 63","line":["i10i8"],"side":"초"},{"n":1,"fen":"3k1c3/5a3/9/4R1B2/3N5/1P7/2P6/8n/4AA3/5K3 w - - 1 56","line":["d6c8"],"side":"초"},{"n":1,"fen":"3k1a1R1/9/9/9/1B1r2pp1/1P3P3/2P6/4AK3/9/9 w - - 0 52","line":["h10f10"],"side":"초"},{"n":1,"fen":"3aa4/2ck5/9/3n2pp1/9/9/r3C2b1/9/9/4KR3 b - - 0 41","line":["a4a1"],"side":"한"},{"n":1,"fen":"3kc4/3aa4/9/pp7/9/8r/7b1/4AK3/3RA4/9 b - - 25 84","line":["i5f5"],"side":"한"},{"n":1,"fen":"5R3/3kc4/3C5/p8/9/9/2PN5/4Nc3/3K1A3/4A4 w - - 1 70","line":["d8d3"],"side":"초"},{"n":1,"fen":"7R1/5a3/3k4r/9/5R3/9/3PP4/4CN3/4A4/3AK4 w - - 8 61","line":["f6d6"],"side":"초"},{"n":1,"fen":"4ca3/3k5/4a4/6pp1/2pn5/5b3/2r6/9/9/3K1R3 b - - 1 49","line":["c4c1"],"side":"한"},{"n":1,"fen":"9/3ka4/9/4p2R1/9/4n2P1/1PP4b1/9/1C1K5/5r3 b - - 3 58","line":["f1d3"],"side":"한"},{"n":1,"fen":"4c4/2r2B3/4k4/5N3/9/7c1/1PP6/9/5A3/3RCK3 w - - 3 51","line":["d1d8"],"side":"초"},{"n":1,"fen":"9/3R5/5k3/4bp3/4C3p/9/PP7/3A1A3/5K3/3c5 w - - 1 72","line":["d9e9"],"side":"초"},{"n":1,"fen":"4N4/9/4k3b/9/2B6/5P3/3c5/9/4AC3/3K5 w - - 15 76","line":["d1d1"],"side":"초"},{"n":1,"fen":"3a5/4a4/4ck3/7p1/4b4/9/4C4/3A5/3KA1r2/9 b - - 1 57","line":["f8f8"],"side":"한"},{"n":2,"fen":"9/4ak3/3c5/pp7/9/9/9/9/4K4/4C3R w - - 2 82","line":["i1i9","f9f8","i9e9"],"side":"초"},{"n":2,"fen":"4a4/9/3k1a3/p2C5/6b2/9/1r7/3C5/3KR2r1/9 b - - 1 73","line":["b4b2","d2d1","b2e2"],"side":"한"},{"n":2,"fen":"5R3/3k5/1r7/2b3P2/8p/3B5/9/4AC3/9/3AK4 w - - 8 73","line":["f3d3","b8d8","f10d8"],"side":"초"},{"n":2,"fen":"9/5R3/4k4/5b2p/9/9/1PP1BP3/9/3K5/4r4 w - - 3 74","line":["e4b6","e8d8","f9d9"],"side":"초"},{"n":2,"fen":"3a5/5k1N1/1P1Pb4/9/4C4/3c5/9/4A4/4A4/4K4 w - - 0 79","line":["d8e8","d10d9","e8f8"],"side":"초"},{"n":2,"fen":"7r1/6R2/3k5/3b5/9/2P3c2/6p2/4B4/4A4/4KA3 w - - 0 62","line":["e3g6","d8e8","g9e9"],"side":"초"},{"n":2,"fen":"4k4/3Ra4/3cb4/P3C4/9/5R1p1/8P/9/3K5/3r5 w - - 11 72","line":["d2d1","d8f8","d9e9"],"side":"초"},{"n":2,"fen":"1R3a3/3c5/5k3/8n/9/9/3BP2P1/3C5/9/4KA1r1 w - - 0 67","line":["b10f10","f8e8","f10d8"],"side":"초"},{"n":2,"fen":"9/1c1k5/4P4/3N5/2p6/7P1/9/5A3/4A4/3KC4 w - - 1 73","line":["d7b8","d9d10","e8e9"],"side":"초"},{"n":2,"fen":"4ck3/4aR3/5c3/P8/3p5/9/6n2/9/4A3r/4K2C1 b - - 5 70","line":["f10f9","h1a1","i2e2"],"side":"한"},{"n":2,"fen":"9/3k5/3aP3R/5N3/5c3/4C4/2P6/2c6/4K4/3A5 w - - 5 57","line":["e8d8","d9d10","d8e9"],"side":"초"},{"n":2,"fen":"3a1k3/8R/9/9/9/3p5/4r4/4A4/7r1/3CK4 b - - 4 77","line":["e4e3","e1f1","e3e2"],"side":"한"},{"n":2,"fen":"3k5/9/3a5/2B2p3/6RP1/9/2n6/2N6/3KA4/4C4 w - - 5 82","line":["g6g8","f7f6","g8d8"],"side":"초"},{"n":2,"fen":"9/5kc2/3R5/2p6/9/1p3b3/1P7/3K5/5A3/5C3 w - - 5 75","line":["f1f5","g9a9","f5f1"],"side":"초"},{"n":2,"fen":"9/5k3/7R1/p3P4/2p6/7P1/5C3/2cA5/5A3/4K4 w - - 1 72","line":["h8d8","c3e3","e7f7"],"side":"초"},{"n":3,"fen":"5R3/3kb4/9/9/4r4/4B4/1p5PP/3A5/4A4/4K4 w - - 1 60","line":["e5b7","d9d8","f10d10","d8e8","d10e9"],"side":"초"},{"n":3,"fen":"R5r2/4ak3/9/9/9/9/9/C4c3/4Kn3/3AC4 w - - 10 77","line":["a10g10","f3d1","g10g9","f9f8","g9e9"],"side":"초"},{"n":3,"fen":"4a4/4k4/9/9/4N4/9/6PP1/5R3/4K3r/3A1A3 w - - 16 67","line":["f3f2","i2i1","f2f8","e9d9","f8d8"],"side":"초"},{"n":3,"fen":"4k4/3b5/2R1a4/9/9/3p5/9/r8/3N5/2RKA4 w - - 5 72","line":["c8e8","e10f10","e8f8","f10e10","c1c10"],"side":"초"},{"n":3,"fen":"3c3R1/4a1C2/3ak4/9/3Bpb3/9/9/4K4/2r6/9 b - - 4 64","line":["c2d2","h10h8","d10f8","h8h1","d2d3"],"side":"한"},{"n":3,"fen":"4k1r2/4a4/3a5/9/7p1/2p2C3/4P4/3p5/9/1N1KA4 b - - 1 84","line":["g10f10","f5a5","f10f3","e1e2","f3e2"],"side":"한"},{"n":3,"fen":"3ac4/3k2Cc1/5P3/9/B6p1/9/9/9/4b4/5K3 w - - 0 64","line":["f8e8","e2h4","f1f2","h9h5","e8d8"],"side":"초"},{"n":4,"fen":"4k4/4ac3/3c1a3/3p5/6R2/9/4P4/4K4/4N4/7r1 b - - 7 52","line":["h1d1","g6g10","e9f10","e4d4","d1d4","g10g1","d4d3"],"side":"한"},{"n":4,"fen":"9/4k4/5a3/2r1pb1p1/p2P5/9/4c4/5R3/9/5K3 b - - 9 74","line":["f7h4","f3h3","c7c1","f1f2","c1c2","f2f1","c2e2"],"side":"한"}];const ENN=Math.floor(ENDG.length/3);
+const OPEN={"상마마상|마상상마":{"line":["c1d3","h10g8","g4f4","h8e8","g1f3","b10c8","a4b4","i7h7","h3e3","d10d9","a1a5","e9e10","e2e1","f10e9","f1e2","b8d8","e3i3","i10h10","b3e3","d8f10"],"alt":[["g1f3","c4d4","g4f4"],["b10c8","i7h7","a7b7"],["h1f4","h3c3","g1f3"],["i7h7","b10c8","e9e10"],["h3c3","i1i2","b3e3"],["i7h7","e9e10","a7b7"],["h3e3","e2e1","i1i2"],["b8d8","e9e10"],["h3h8"],["e9e10","b8d8","e7d7"],["a1a2","i4i5","i1i2"],["b8d8","e7d7","e9d10"],["i1i2","i1i3","i4i5"],["e7d7","b8d8","i10i6"],["e3i3","d1e2","i1i2"],["i10i9","i10i6","e7d7"],["a5c5","b1d4"],["g10i7","e8i8"],["i3e3","i4h4","i1i2"],["e7d7","h10h9","a10a8"]]},"상마마상|상마마상":{"line":["i4h4","g10f8","c1d3","h8e8","e4e5","e7e6","b3e3","a7b7","e5e6","f8e6","c4c5","h10f7","c5d5","a10a6","h3h5","b10d7","g1f3","a6c6","h5h2","c6b6"],"alt":[["g1f3","a4b4","c1d3"],["a7b7","c10d8"],["e4e5","a4b4","g1f3"],["a7b7"],[],["a7b7"],[],["e6e5"],["g1f3","e2e1","h3h5"],[],["c4d4","g1f3","e3e7"],["c10d8","e9e10","e9f9"],[],["c10d8","e6f8","e9f9"],["g1f3","e2e1"],["a6c6","e9f9","c10d8"],["a4a5","i1i4"],[],[],["f7h4"]]},"상마마상|상마상마":{"line":["i4h4","a7b7","e4e5","g10f8","c1d3","b10c8","b3e3","b8e8","g1f3","e9e10","h3h5","d10e9","e2f2","e7e6","e5e6","f8e6","f3e5","a10a6","h1f4","e8a8"],"alt":[[],["g10f8","b10c8"],["c1d3","g1f3","a1a2"],["b10c8","e7e6","h10f7"],[],["h8e8","e7d7","e7e6"],["g1f3","e2e1","h3h5"],["h8e8","e9e10","e9d9"],["a1a3","a1a2","h3h5"],["i10i9","e7e6","f10e10"],["a1a3","e2f2","a1a2"],["e7e6","i10i9","a10a8"],["a1a3","h5c5"],["i10i9","g7g6","a10a6"],["a1a3"],["e8a8","a10a9"],["d3e5","e3a3","a1a2"],["e6f8"],["e3a3","d1e2","f1e2"],["i10i8","i10i9"]]},"상마마상|마상마상":{"line":["a4b4","c10d8","g1f3","b8e8","e4e5","h10g8","h3e3","e7f7","i4h4","g10e7","e2e1","e9f9","f1e2","h8f8","a1a3","d10e9","c1d3","f8i8","e3i3","i7h7"],"alt":[[],["h10g8","i7h7","e9e10"],["e4e5","c1d3","g4f4"],["i7h7","h10g8"],[],["i7h7","e7e6","e7f7"],["c1d3","b3b5","i4h4"],["i7h7","c7b7","e7e6"],["c1d3","g4h4"],[],["c1d3","e2d2","f1f2"],["h8f8","c7b7","h8h3"],["c1d3","d1e2"],["d8c6","d10e9"],["c1d3","i1i2","a1a2"],["f8i8","f10e9","c7b7"],["a3a2","a3a1","i1i2"],["f10e10","f8d10"],[],["c7b7","f10e10"]]},"상마상마|마상상마":{"line":["i4h4","b10c8","c1d3","h10g8","h1g3","h8f8","e2e1","b8e8","a1a2","a7b7","c4b4","a10a6","a2c2","a6d6","d1e2","e7f7","b3e3","c8e7","h3f3","f8i8"],"alt":[["h1g3","c1d3","a4b4"],["e9e10","h10g8","a7b7"],["c4b4","h1g3","b1d4"],["b8e8"],["i1i5","b1d4","c4b4"],["h8e8","b8e8","e9e10"],["i1i5","a4b4","a1a2"],["f8i8","e9e10"],["f1e2","d1e2","c4b4"],["e9e10","f8i8"],["f1e2","b1d4","d1e2"],["a10a9","f8i8"],[],["f8i8","e7d7"],["g4f4"],[],["g4f4","f1f2"],["e9e10","c10e7","f8i8"],["i1i2","e4e5","b1d4"],["e9e10","d6d8"]]},"상마상마|상마마상":{"line":["i4h4","c10d8","a4b4","c7d7","b1d4","b8g8","c1d3","d10e10","a1a5","g10f8","h3h5","i10i9","a5c5","g7h7","c5c9","f8d9","e4f4","e10d10","g1e4","i9g9"],"alt":[["h1g3","a4b4"],["h10f7","g10f8"],["c1d3","e2e1","h1g3"],["g10f8","h10f7","b8e8"],["e4e5","h1g3","c1d3"],["b8e8"],["a1a5","e4e5","h1g3"],["g10f8"],["h3h5"],[],[],["a7a6"],["h1g3","a5b5","i1i3"],["a10a9"],["h5a5"],[],["h1i3"],["g8b8","a7b7"],["b3e3","d4g6","c9c5"],["g8a8","e9e10","i9h9"]]},"상마상마|상마상마":{"line":["c1d3","h10f7","h3c3","a7b7","c3c5","g10f8","b3e3","i7h7","e4f4","e7d7","c5c2","h8e8","d1e1","i10i6","c4b4","c10e7","g1e4","a10a6","e1d1","a6c6"],"alt":[["i4h4"],["g10f8","b10c8","a7b7"],["i4h4","a4b4","b1d4"],[],[],["g7h7","e7d7"],[],["h8e8","e9d9","b8g8"],["h1g3","b1d4"],["h8e8"],["g1e4"],["a10a6","b8g8","e9d9"],["h1g3","c2i2","c4b4"],["c10e7","d10e10","a10a6"],["h1g3"],["i6c6"],["f4f5","h1g3","a1a3"],["i6c6","e9d9","d10e10"],["i1i3","a1a3","c2f2"],["e9d9","i6c6","i6h6"]]},"상마상마|마상마상":{"line":["a4b4","i7h7","c1d3","c10d8","h3c3","h8h3","g4h4","c7b7","i1i3","h3h6","c3c8","h6h1","i3h3","h1f1","e2f1","d8c6","b3f3","a10a9","f3i3","g10i7"],"alt":[[],["h10g8","c10d8","e9e10"],["h1g3"],["h10g8"],["h1g3","e2e1"],["b8e8"],["i1i3","d3f2","i1i2"],["i10i9"],["a1a5","d3f4"],[],[],["d8c6"],["b3g3","b3e3","i3i1"],[],[],["i10i6"],["e4f4","b3e3","b3g3"],["b8b6"],[],[]]},"마상상마|마상상마":{"line":["i4h4","h10g8","b1c3","h8e8","h1g3","a7b7","i1i5","b10c8","b3d3","i7i6","i5a5","a10a5","a4a5","b8b2","h3e3","b2b9","a5b5","c10a7","c4d4","b9g9"],"alt":[["a4b4","b1c3","h1g3"],["a7b7","e9e10","b10c8"],["h1g3","i1i5","a1a2"],["a7b7","b10c8","e9e10"],["i1i5","b3e3","i1i2"],["b10c8","e9e10","e8i8"],["b3e3","h3e3","g4f4"],["d10d9","i10i8","e9e10"],["b3e3","h3e3","e2e1"],["a10a6","b8d8","e9e10"],["i5i2","i5d5","i5f5"],["e7f7"],[],["g7f7","i6h6","b8d8"],["c4d4","e2e1"],["i6h6","g7f7"],["a5a6","c4d4","e2d2"],[],["e2d2"],["g7f7","i6h6"]]},"마상상마|상마마상":{"line":["i4h4","g10f8","h1g3","h10f7","h3e3","c7d7","e4f4","e9f9","i1i5","g7g6","i5c5","c10d8","c5c8","d8e10","c8c6","f7h4","g4h4","e10d8","c1e4","f10e9"],"alt":[["h1g3","a4b4","b1c3"],["g7f7","c10d8","c7b7"],["a4b4","b1c3"],["g7f7","h8e8"],["b1c3","a4b4"],["g7h7","f7h4"],["e3e5","e4d4","i1i5"],["h8e8"],["e3i3","a4b4"],["f10e9"],[],[],["c1e4"],[],["c8c10","c8c5","c8c9"],["f10e9","i10g10"],[],["b8g8","i7h7"],["a4b4","b1c3","g1e4"],["b8e8","a7b7"]]},"마상상마|상마상마":{"line":["h1g3","b10c8","b1c3","a7b7","i4h4","h10f7","b3e3","i10i9","e3a3","a10b10","a4b4","i7h7","i1i9","g10i9","a3e3","e9e10","e4f4","d10e9","a1a8","f7h4"],"alt":[["b1c3","a4b4","i4h4"],["a7b7","h10f7","g10f8"],["i4h4","h3f3","a4b4"],["g7h7","b8e8","h10f7"],["b3d3","b3e3","e2e1"],["g10f8","a10a9"],["i1i5","f1f2","e2e1"],["b8e8","g10f8"],["h3h5","e2e1","a1a2"],[],["a3e3"],["g7h7","b8e8","e9e10"],[],[],["e4f4"],["d10d9","b8e8","b10b9"],["a1a8","h3h5"],["f10e9"],[],["c7d7"]]},"마상상마|마상마상":{"line":["a4b4","b10d7","h1g3","c10d8","a1a5","i7h7","h3e3","h10g8","b1c3","h8e8","e3i3","i10h10","b3d3","a7a6","a5d5","g7f7","e2e1","g10i7","i4h4","c7c6"],"alt":[["i4h4","b1c3","h1g3"],["c10d8"],["a1a5","i4h4","b3b5"],["h10g8"],["i4h4","b3b5","e2e1"],["h10g8"],["b1c3"],["h8c8","i10i9","d7b4"],["e3i3"],["e9e10","i10i9","c7b7"],["b3d3","e2e1","a5d5"],["e8i8","c7b7","g10i7"],["i4h4","b3e3","e2d2"],["g10i7","d8b7","h10h9"],["a5c5","a5a3","a5a2"],["d7b4","a6b6","b8b3"],["i4h4"],["b8b3","a6b6","c7c6"],["d5c5"],["h10g10","b8b3","a6b6"]]},"마상마상|마상상마":{"line":["a4b4","b10c8","b1c3","h10g8","g1f3","e9e10","h1f4","d10e9","h3e3","b8e8","a1a5","i7h7","g4h4","e7f7","i1g1","g8e7","e4d4","c7c6","c1e4","a7a6"],"alt":[["g1f3","b1c3","h1f4"],["h10g8","e9e10","i7h7"],["g1f3","a1a2","a1a5"],["b8e8","e9e10","i7h7"],["h1f4","i4h4","b3e3"],["h8f8","b8e8","b8d8"],["b3e3","g4h4","e2e1"],["b8d8","b8e8","f10e9"],["e2e1","c4d4","i4h4"],["b8d8","h8e8","b8f8"],["c4d4"],["a10a8","h8f8","e8a8"],["e4d4"],["h7h6","e7d7"],["f4h7","e4d4","d1d2"],["h7h6","a7a6"],[],[],["f4h7","b3d3","a5g5"],["f7f6"]]},"마상마상|상마마상":{"line":["b1c3","b10d7","b3e3","c10d8","e4d4","e7f7","c1e4","e9f9","e4c7","a10c10","c7e4","i7h7","e3e1","b8g8","g1f3","f10e9","h3d3","g10f8","g4h4","i10i9"],"alt":[["a4b4","i4h4","g1f3"],["g10f8","c10d8","g7f7"],[],["g7f7","i7h7"],["e3e7"],["e9f9","b8e8","e9d9"],[],[],[],[],[],[],["g1f3"],["d10e9","f10e9","a7b7"],["a1a3"],["g10f8","d10e9"],["a4b4","a1a3","f1f2"],[],["a1a3","e4g1"],["g8g3","g8e8"]]},"마상마상|상마상마":{"line":["i4h4","g10f8","a4b4","b8g8","a1a5","g8e8","b1c3","b10c8","b3e3","e9e10","a5i5","g7h7","h1f4","h10f7","i5c5","a7b7","h3h7","f8h7","f4h7","a10a6"],"alt":[[],["a7b7","b10c8","h10f7"],["g1f3","b1c3"],["e9e10","b10c8","a10a9"],["b1c3"],["e7e6","b10c8","e9e10"],["g1f3","e2e1"],["i7i6","h10f7","e9e10"],["h1f4","g1f3","e2e1"],["i7i6","i10i9"],["e4d4"],[],[],[],["i5d5"],["e7d7"],[],["e7d7"],[],["d10d9","a10a8","f10f9"]]},"마상마상|마상마상":{"line":["b1c3","c10d8","b3e3","b8e8","i4h4","a10a9","a1a2","h10g8","a4b4","e9e10","i1i5","c7b7","a2d2","d10e9","h1f4","a9c9","e2e1","h8f8","h3h9","c9c8"],"alt":[["a4b4","g1f3","i4h4"],["h10g8"],["g1f3"],["i7h7","a10a9","h10g8"],["a4b4","g1f3"],["e9e10","h10g8","a7b7"],["a4b4","g1f3","h1f4"],["a7b7","e9e10","c7b7"],["i1i5","a2d2"],["h8f8","c7b7","f10f9"],["i1i2","g1f3"],["d10e9"],["e2e1","i5g5","h1f4"],["f10f9"],["e2e1"],["h8f8"],["i5g5","g1f3","d2d5"],["f10f9","e7f7"],["i5g5","f1e2","d2a2"],["c9c6","c9c10","c9c7"]]}};const READ=[{"fen":"3a2b1r/4ka3/2n1c2C1/b3npp2/1pp4p1/9/1PPrBPP1P/2N2Cc2/4A4/R1BK1A3 w - - 0 19","side":"초","best":"c4d4","bcp":-476,"dec":[["d1e1",-1347],["e2d2",-1353]]},{"fen":"r1ba1abnr/5k3/2n6/p1p1pcp1p/9/6PPc/1PPP1B3/3NCN1C1/4K4/RB1A1A3 w - - 0 11","side":"초","best":"h5i5","bcp":-296,"dec":[["h3h10",-502],["g5g6",-492]]},{"fen":"1rba1ac2/4k4/c4n3/p1pbn1p2/8p/r8/2PPP4/C3A3C/9/RB2K2R1 w - - 4 28","side":"초","best":"e4e5","bcp":-1469,"dec":[["e3f3",-1590],["e3d3",-1645]]},{"fen":"r4ab1r/4ak3/2n1ccn2/p3bpp1p/4p4/R3N3R/1PP1PBPP1/2N1C2C1/9/2BAKA3 w - - 22 12","side":"초","best":"e5c6","bcp":-23,"dec":[["f1f2",-147],["i5g5",-162]]},{"fen":"3a1kb1r/4a4/R3cP3/2p1p4/2p4p1/1C7/1PPPNB3/3NC1R2/4AA1r1/1c1K5 b - - 2 33","side":"한","best":"e9f8","bcp":-1262,"dec":[["e8e4",-1951],["e8e5",-1653]]},{"fen":"r2a1a1br/1c2k4/c2n1n3/p1pb4p/4p2p1/1P7/3PP1PP1/1C4RC1/3NKN3/RB1A1A1B1 w - - 34 18","side":"초","best":"a1a7","bcp":-221,"dec":[["g3c3",-692],["a1a5",-590]]},{"fen":"4k4/4a2C1/3a5/3cR2nb/5P1p1/9/9/9/5r3/3AK4 w - - 0 68","side":"초","best":"e7h7","bcp":-987,"dec":[["e7d7",-1216],["h9h6",-1253]]},{"fen":"C3kab2/r3a4/1cn6/ppn1pp3/7r1/9/PN1PPP3/4BN3/4K4/R1BA1AR1c b - - 7 25","side":"한","best":"h6i6","bcp":518,"dec":[["h6h3",189],["a9a10",295]]},{"fen":"1rbaa4/5k3/4c4/4pb1pn/1pPn1R3/3R2C2/1P1BP1P2/3NC1N2/3AK2c1/5A3 b - - 0 28","side":"한","best":"b6c6","bcp":-931,"dec":[["b10a10",-1424],["d6c8",-1365]]},{"fen":"C2aak3/R8/5n3/3p1b1p1/2n6/4p4/5Pr2/3RC4/1r2A4/3K1A3 b - - 11 53","side":"한","best":"c6e7","bcp":-361,"dec":[["f8d9",-509],["f7c9",-522]]},{"fen":"3ak4/4a4/4c1n2/9/4p2p1/3P5/3N1p3/3R2r2/3AC4/3KC4 b - - 9 51","side":"한","best":"g3d3","bcp":212,"dec":[["g3g2",62],["g3g4",62]]},{"fen":"4rab2/3k4r/2Ca5/1ppb1pn2/3R2B1c/1P6p/2P3PP1/1CN4N1/1c1KAA1R1/9 w - - 38 38","side":"초","best":"g6d8","bcp":461,"dec":[["g6d4",334],["d6d5",227]]},{"fen":"9/4a2r1/5k3/3C2R2/3ncp3/6N2/1P2BP2P/9/9/3KbA3 w - - 2 61","side":"초","best":"g7f7","bcp":1292,"dec":[["g5e6",902],["d7d2",846]]},{"fen":"r1ba1a3/3k5/2n3C2/1ppnpbpp1/1r7/5c3/1PPNBB2P/2NC3c1/3AK4/1R3A2R w - - 8 20","side":"초","best":"d4c6","bcp":125,"dec":[["i1i3",0],["d4e6",-60]]},{"fen":"5ab2/3k4r/2ra5/1ppb5/5p2C/1PPR1P2p/3B3c1/7N1/1N1KA2R1/9 w - - 0 48","side":"초","best":"h3f2","bcp":320,"dec":[["h2i2",-15],["h3f4",187]]},{"fen":"1R1c5/3ak4/5C3/pp7/4p1b2/1N7/PP2c4/3A1A3/9/3K5 b - - 2 51","side":"한","best":"e9f8","bcp":-122,"dec":[["d10d5",-469],["d10d7",-461]]},{"fen":"C2aak3/2R6/5n3/3p1b1p1/9/4p4/6P2/8R/3KA4/5A3 b - - 0 61","side":"한","best":"f7c9","bcp":-625,"dec":[["h7i7",-2434],["f8d9",-100000]]},{"fen":"4k4/4ac3/9/2C6/6p1b/1B2p1p2/4N4/5A3/3AK4/9 b - - 2 69","side":"한","best":"e5e4","bcp":335,"dec":[["f9d9",-120],["g5f5",-106]]},{"fen":"4k4/3aa4/3cc1n2/2R1p3r/6pp1/3PP4/1N1B3P1/4CN3/4A1C2/3K4b b - - 9 37","side":"한","best":"d8d4","bcp":-13,"dec":[["d8d10",-260],["e7d7",-254]]},{"fen":"5k3/4a4/9/2b2PP2/3p5/4P4/3P5/1n3A3/4A4/3K5 w - - 32 68","side":"초","best":"d4c4","bcp":-15,"dec":[["f3e3",-246],["d4e4",-246]]},{"fen":"3cka3/3a1r3/2r6/4p2p1/6p1R/3n5/3Cc2P1/3A5/4A2N1/3KC4 w - - 2 48","side":"초","best":"h2f3","bcp":-1210,"dec":[["i6i3",-1377],["i6g6",-1469]]},{"fen":"3ca4/4k1c2/9/3pp1pp1/1b7/1CP4n1/BP2N4/3CN1b2/4AA3/4K4 w - - 9 55","side":"초","best":"c5c6","bcp":307,"dec":[["e4c3",97],["d3f1",94]]},{"fen":"2bak4/4an3/9/2C1p4/2p2R3/3PR2c1/2P1B2r1/2NKA1r2/5A3/9 w - - 3 54","side":"초","best":"f6h6","bcp":140,"dec":[["e3f3",-15],["d3e2",-43]]},{"fen":"2b1k4/4c4/9/1p1p1P1pp/2b6/1P7/2r4PP/3R5/9/5K3 w - - 16 60","side":"초","best":"d3f3","bcp":-1363,"dec":[["b5a5",-100000],["b5c5",-1806]]},{"fen":"r1ba1a3/2C1k4/c3cn3/p1p1npp2/4b3p/r8/2PPP3B/C2NA4/9/RB2K2R1 w - - 20 22","side":"초","best":"h1f1","bcp":-1046,"dec":[["h1g1",-1215],["h1h2",-1238]]},{"fen":"3k5/R3a4/3ac2r1/3p1n2p/9/3P5/2P1BPbP1/3NC1N2/3AAK3/9 w - - 2 32","side":"초","best":"a9a10","bcp":1293,"dec":[["f4g4",1025],["e3c3",942]]},{"fen":"1b1R5/4ak3/9/pp1n5/1P1r5/4c4/4N1P1B/4B4/3AA4/c3KC3 w - - 10 53","side":"초","best":"i4f6","bcp":1295,"dec":[["e2f2",775],["e2f3",772]]},{"fen":"R2ak4/4a4/4c4/4bR3/p8/7n1/1P3Nr2/9/3C1K3/4AA2c w - - 7 51","side":"초","best":"f4g2","bcp":14,"dec":[["a10a6",-300],["f4e6",-150]]},{"fen":"3k5/4a4/3c5/3n5/4p1p2/1p1P1n1B1/1b1P1P1P1/3N1A3/4KAC2/4C4 b - - 12 53","side":"한","best":"f5d4","bcp":-38,"dec":[["d8d5",-592],["g6g5",-511]]},{"fen":"3a1a2r/4k4/3nc4/p1r3p1b/1n1P5/9/P3B2PB/2N1C1N2/4AR3/3RKA3 w - - 6 34","side":"초","best":"e4b6","bcp":1453,"dec":[["d6d7",1059],["d1d3",994]]},{"fen":"1c1akn3/r5C2/3a5/3p3pb/4p4/1pr4C1/3pPP3/7R1/4AN3/1Rc1KAB2 w - - 8 46","side":"초","best":"h5b5","bcp":-476,"dec":[["e4e5",-742],["b1b3",-1267]]},{"fen":"5ab1r/3kan1C1/rC7/1ppbcp3/2cR4p/2N6/1PP3PP1/4B4/4AA3/4K1N1R w - - 10 24","side":"초","best":"b8b5","bcp":238,"dec":[["g1f3",61],["d6d1",-76]]},{"fen":"3ak4/4a4/4c1n1r/2p3p1b/3p3p1/7R1/2P1PP3/r2NnN3/c3A2CC/4AKR2 w - - 0 28","side":"초","best":"i2i8","bcp":141,"dec":[["e2e3",-228],["h5i5",-340]]},{"fen":"3ac2C1/3cak3/5n3/2pp5/9/8p/P1Pb2P2/4R4/4A2r1/3ACK3 w - - 4 44","side":"초","best":"e3g3","bcp":-1121,"dec":[["e3b3",-1267],["e3a3",-1273]]},{"fen":"4k3r/4aa1R1/2n1b1n1c/p3b4/1p2p4/9/BPP1NP1PP/2N5C/4A4/4KAB2 w - - 0 34","side":"초","best":"h9g9","bcp":373,"dec":[["e4c5",250],["h9h8",258]]},{"fen":"3a1k1c1/5B3/3r1c3/1R4p2/3N2n2/9/3PP4/4CR3/4AA3/4K4 b - - 6 44","side":"한","best":"g6h4","bcp":-1469,"dec":[["d10e9",-1961],["g7h7",-1775]]},{"fen":"5a3/5k3/6R2/p3Cc3/6P2/9/9/3CK4/3A5/1r7 b - - 8 69","side":"한","best":"b1f1","bcp":-861,"dec":[["a7a6",-1956],["f10e10",-1936]]},{"fen":"5a3/4a4/4k4/4n2c1/5pp2/P2p3C1/2RP3P1/1rCRK4/2r6/2B1A2B1 w - - 3 48","side":"초","best":"e3f3","bcp":-81,"dec":[["c3c5",-390],["d4d5",-302]]},{"fen":"1nba5/4a4/1cn1k2c1/1pp3pp1/4p4/P3P4/B3PPP2/N8/4A2r1/2RAK2BC w - - 0 28","side":"초","best":"e5e6","bcp":-507,"dec":[["a3c4",-639],["d1d2",-627]]},{"fen":"4ka3/4ac3/9/1P2R2p1/1B3p3/1p1p3B1/5nr2/4K4/4N4/2NAA4 b - - 7 41","side":"한","best":"f4g2","bcp":1454,"dec":[["d5d4",1254],["g4i4",944]]},{"fen":"2ba5/4ka3/9/1pppn2c1/3nR4/7r1/1PP1B4/r1N6/3AK4/2RC1A3 w - - 12 34","side":"초","best":"c4d4","bcp":-320,"dec":[["d2d3",-507],["d1d3",-500]]},{"fen":"C2aca3/4kn3/7rc/p7p/1pn6/9/1b1PP3P/NCR1bR3/4A4/2B1KA3 b - - 5 22","side":"한","best":"e3b5","bcp":-344,"dec":[["h8a8",-518],["b4e6",-562]]},{"fen":"4kc3/4aa1b1/4b4/9/pp7/2P1P4/BP2N2PP/2N6/4K1r1C/9 w - - 2 48","side":"초","best":"i2f2","bcp":-515,"dec":[["e2d3",-1059],["e2d1",-991]]},{"fen":"r1ba5/4kaR2/2n6/1ppp1n1c1/9/9/1PP1B2r1/2N6/3AK4/1R1C1A3 w - - 4 30","side":"초","best":"g9g7","bcp":-465,"dec":[["d1d4",-746],["g9g8",-862]]},{"fen":"8r/2cka4/2na5/4C1R2/1N7/5PP2/p8/9/3RAA3/5K3 w - - 1 63","side":"초","best":"e7e1","bcp":1210,"dec":[["e2e3",957],["f1e1",958]]},{"fen":"2r2ab1r/4ak3/2n1ccn2/p3bp2p/3p3p1/2R4R1/1PPNPBPP1/2N1C2C1/9/2BAKA3 w - - 30 16","side":"초","best":"h5g5","bcp":178,"dec":[["c5g5",-258],["c5c8",-384]]},{"fen":"4ka3/3ca4/9/1P5R1/1B3p3/1p5B1/9/3N1r3/4A4/1n1KA4 w - - 10 52","side":"초","best":"h7d7","bcp":-561,"dec":[["d3b4",-100000],["d3c5",-100000]]},{"fen":"5k3/4a4/4c1n2/5rp1b/1Np6/2R6/1PP2n1PP/1C2B4/3KA4/3AC4 w - - 13 30","side":"초","best":"b3f3","bcp":145,"dec":[["b3g3",-553],["b3i3",-606]]},{"fen":"3kc4/3an4/3c1a3/r4b1R1/1pp6/9/3p1P2P/9/2nAA4/1NBC1K1N1 b - - 9 46","side":"한","best":"d8f10","bcp":850,"dec":[["a7a4",730],["e10b10",738]]},{"fen":"1b2aa3/4k4/5n3/1r7/2P1pp3/1B1Pc1CPb/P3B1P2/9/C2KAA3/9 w - - 2 46","side":"초","best":"d5e5","bcp":-338,"dec":[["e2d3",-512],["a4a5",-561]]},{"fen":"2bak4/2r3n2/c1n1bC2c/p3p2pp/3p5/2P3NP1/1P2BPPR1/2N6/4A4/1R1AK1B2 w - - 14 23","side":"초","best":"h5h6","bcp":643,"dec":[["b4a4",461],["f8f1",509]]},{"fen":"1b1k5/8R/4ca3/pp1n5/1PP1r4/9/6P1B/4B4/3AAN3/c3KC3 w - - 11 43","side":"초","best":"f1d3","bcp":1095,"dec":[["i4g7",746],["b6b7",619]]},{"fen":"1c2k4/rC2a4/2ca2n2/3p3pb/4p4/1prp5/4PP3/6RC1/4AN3/1R2KAB2 w - - 0 42","side":"초","best":"h3h9","bcp":-600,"dec":[["h3f3",-846],["b9b3",-856]]},{"fen":"3ak2r1/9/6R2/p3pp2b/c1pP5/3P5/B5cN1/8r/2N1KA3/3A5 w - - 0 48","side":"초","best":"g8e8","bcp":-1010,"dec":[["h4i6",-1323],["g8d8",-1378]]},{"fen":"3akabnR/9/R5c2/1p3p1p1/7c1/6CP1/3PP4/9/2rAK4/2B2A1B1 b - - 5 20","side":"한","best":"h6h2","bcp":-440,"dec":[["c2c5",-822],["f10f9",-992]]},{"fen":"2ba5/4ka3/9/1pppn4/3nR4/7r1/1PP1B4/2N2Cr2/3AK2c1/R4A3 w - - 20 38","side":"초","best":"d2d3","bcp":-502,"dec":[["a1a9",-624],["a1d1",-624]]},{"fen":"R2ak1br1/4a4/4c4/2p1p4/2p4p1/1C7/1PPP1B3/3N2R2/4AA1r1/1N1KC4 b - - 2 37","side":"한","best":"e9f8","bcp":-1293,"dec":[["h6i6",-1407],["e8e5",-1461]]},{"fen":"1b3a1b1/1r1ka4/8r/2R1C2B1/3PP4/9/5NPP1/1c3C3/9/3AKA3 w - - 4 54","side":"초","best":"d1e2","bcp":1415,"dec":[["f1f2",1107],["d6d7",1256]]},{"fen":"2b1k4/3R1n3/8n/1p1p3pp/8b/1P1NP4/4P2PP/9/2r6/1cB1NK3 w - - 15 34","side":"초","best":"d9f9","bcp":-533,"dec":[["b5b6",-857],["d5e3",-712]]},{"fen":"4ka1nr/3a5/7c1/1pp1c1R1p/2r1C4/5P3/1P1B1P1P1/5N1C1/3AK4/5A2R w - - 5 29","side":"초","best":"g7e7","bcp":1173,"dec":[["f5e5",457],["f5f6",507]]},{"fen":"2ca3C1/3cak3/5n3/2pp1b3/9/7p1/P1P3P2/9/4AK1Nr/2RAC4 w - - 6 40","side":"초","best":"c1b1","bcp":-487,"dec":[["f2f1",-829],["e2e3",-1073]]},{"fen":"3k3C1/4aa3/3n5/3p3p1/1P7/4p1p2/6n2/2r3N2/R2KAA1c1/1B7 b - - 9 41","side":"한","best":"c3g3","bcp":1287,"dec":[["e9f8",1162],["c3c5",1010]]},{"fen":"r3k2c1/4a1C2/c2a2n2/3pp2pb/p6r1/4p4/2PPNP3/7C1/1R2A2R1/2B1KAB2 w - - 2 28","side":"초","best":"e4f2","bcp":-203,"dec":[["b2b3",-407],["e2d1",-553]]},{"fen":"3ack1C1/4ac3/5n3/2pp5/9/8p/P2P2P2/8R/4A2r1/3ACK3 w - - 1 46","side":"초","best":"e2f3","bcp":-1154,"dec":[["i3f3",-1361],["e2f2",-100000]]},{"fen":"4ka1R1/4a4/4c2n1/pp6r/4C4/1P2P1N2/3B2PP1/9/3AAK3/5C3 w - - 17 45","side":"초","best":"h10h8","bcp":1403,"dec":[["d4b7",1099],["f1f10",1213]]},{"fen":"5ar2/4k4/1R1ac2n1/1p1pbn1pp/1b7/9/1P1PBPPP1/3NCCN2/3AAK3/9 w - - 5 20","side":"초","best":"b8b7","bcp":890,"dec":[["e4g7",421],["b8b10",619]]},{"fen":"3a1a2r/5k3/4c1C2/p5pp1/5p3/R3N4/2b1P3P/1r3K2R/9/1B1A1A1B1 w - - 0 18","side":"초","best":"b1e3","bcp":269,"dec":[["f3e2",-1012],["h1e3",52]]},{"fen":"9/b2ka1R2/3a5/4r4/1p1P5/2R5p/2cB5/3N3N1/r3A4/3K5 w - - 0 60","side":"초","best":"c5c9","bcp":1012,"dec":[["d6e6",215],["h3f4",527]]},{"fen":"2C1ka1b1/r2a5/Nc5R1/3np2p1/4c1p2/R2P5/1PP1B1PP1/4B4/4KN3/3A1A3 b - - 2 24","side":"한","best":"h10e8","bcp":-1469,"dec":[["e10e9",-1660],["d9e9",-1600]]},{"fen":"r2a1a3/4kn3/8c/p1R1C2cp/1p7/9/3PP3P/N1R6/4A4/2B1KA3 b - - 0 28","side":"한","best":"f9h8","bcp":-957,"dec":[["a10a8",-1831],["f9g7",-1762]]},{"fen":"1nba1a1b1/4k3r/5r1c1/p1p1p2pp/6n2/6C2/1P1PcBPP1/3C1N3/4K4/RBNA1A2R w - - 8 10","side":"초","best":"d4e4","bcp":212,"dec":[["d3i3",-118],["a1a2",-138]]},{"fen":"3a2b1r/2Rna4/4ck3/2ppb1p1p/9/3r5/2P1N2PP/3A1K3/4An1N1/2B4B1 w - - 0 34","side":"초","best":"f3f2","bcp":-1400,"dec":[["e4g3",-1798],["e4d6",-2333]]},{"fen":"1n2a4/4a2R1/2nck4/4p3p/5C3/p4PP2/9/Nrc1A4/3BA4/4K4 w - - 1 50","side":"초","best":"f6f3","bcp":-945,"dec":[["h9i9",-1064],["e3d3",-1075]]},{"fen":"c2k5/3an4/5a3/r4b1R1/1pp6/3pcn3/2P3PP1/2N1C1N2/3AA4/2BCK4 b - - 4 40","side":"한","best":"f5e3","bcp":535,"dec":[["f5g3",17],["c6d6",22]]},{"fen":"r1ba1an1r/4k4/c1n6/p1p1pbp1p/9/1C7/1PP1P2PB/C5c2/4K4/RBNA1AR2 w - - 4 8","side":"초","best":"g1g3","bcp":-204,"dec":[["h4h5",-376],["e2e1",-338]]},{"fen":"1rbakanb1/9/Nc6R/4p1pp1/p8/9/1PP1P1PP1/9/4K2c1/RBCA1ABN1 b - - 4 12","side":"한","best":"b10b9","bcp":-1115,"dec":[["d10e9",-1623],["g10h8",-1272]]},{"fen":"2rck4/3a5/2n1B4/1p2n4/9/4P4/2P5R/2N1CA3/5C3/2B1KA3 w - - 1 36","side":"초","best":"e5e6","bcp":1379,"dec":[["c1e4",1126],["i4i7",1166]]},{"fen":"3ck4/4aa3/9/7C1/pp7/2P6/2b1N2PP/4r4/3K5/2B6 w - - 0 58","side":"초","best":"h7h1","bcp":-1454,"dec":[["h7h3",-100000],["e4c3",-100000]]},{"fen":"1b6R/4k4/4ca3/pp1n5/1PP1r4/9/6P1B/3CB4/3AAN3/c3K4 w - - 15 45","side":"초","best":"i10d10","bcp":925,"dec":[["e1f1",564],["i10b10",790]]},{"fen":"3cka3/3ar4/2r1c4/4p2p1/6p1R/3n5/3C1P1PN/3A5/4A4/3KC4 w - - 11 46","side":"초","best":"f4e4","bcp":-1311,"dec":[["i4h2",-1459],["i6i8",-1453]]},{"fen":"3ak1bnr/4a4/3n3c1/1pp5p/6R2/4P4/1P1B1P1P1/1r2cN1C1/3AK4/4CA2R w - - 4 23","side":"초","best":"g6g10","bcp":453,"dec":[["g6g9",173],["e2d1",183]]},{"fen":"Cb1cka1bC/4a4/3n1n1R1/Nr4pp1/4p4/1PP6/5PPP1/2c3N2/4K4/2RA1AB2 w - - 0 28","side":"초","best":"c1c3","bcp":1010,"dec":[["c1a1",803],["a7b9",674]]},{"fen":"3aa4/4k4/2ncc1C2/b1nN3pp/4p4/6P2/1P1P3P1/9/9/2BK1RB2 b - - 2 40","side":"한","best":"e9d9","bcp":265,"dec":[["c7b5",-284],["a7d5",-184]]},{"fen":"4ka3/3a3r1/1cn4rc/1p2pbpp1/4n4/9/2PB2PP1/1N1ACN3/4A4/3CK2R1 w - - 7 32","side":"초","best":"b3c5","bcp":-660,"dec":[["b3d2",-800],["b3a5",-811]]},{"fen":"5ab1r/R2ak4/3nccn2/1p1pp1p1p/8R/1P7/3P1PPP1/1C2CN3/4K4/1BNA1A3 b - - 0 13","side":"한","best":"i7i6","bcp":106,"dec":[["f8f3",-421],["f8i8",-723]]},{"fen":"1n1cka2R/4a4/4b4/1pp1bp3/1r1P4N/3P5/RP3BPP1/4C4/4K4/1B2AA3 w - - 5 28","side":"초","best":"f4h7","bcp":1433,"dec":[["i6g5",1239],["i6h8",1241]]},{"fen":"3a1a3/3k5/9/6p2/1n1b1P3/P3r3C/9/3R5/9/3K5 w - - 0 55","side":"초","best":"d3d6","bcp":-380,"dec":[["i5c5",-1090],["f6e6",-1576]]},{"fen":"1b3aCb1/4a4/3nk4/1pn4pr/2r6/1cNPP4/5BPP1/2R2C3/5N3/3AKA3 w - - 24 40","side":"초","best":"g10g2","bcp":279,"dec":[["c3d3",14],["g10b10",128]]},{"fen":"3rk1b2/2n2a3/1c1a1b3/1pp5p/B3pp3/CP4r2/P3PN1PP/3R3N1/4K3R/4AAB2 b - - 22 24","side":"한","best":"g5b5","bcp":-68,"dec":[["e6e5",-361],["g5g7",-232]]},{"fen":"3a5/3nak2r/1cC2n3/1p3bp2/3p2p2/9/1P4bP1/2N2C3/9/R2AKAN2 w - - 0 32","side":"초","best":"h4g4","bcp":-278,"dec":[["f1f2",-476],["e1e2",-606]]},{"fen":"3ak4/4a4/4c4/8n/1p7/4R4/1P7/6R2/3rCK2c/4AA2N b - - 12 59","side":"한","best":"i7h9","bcp":-1111,"dec":[["d2e2",-1280],["d10d9",-1410]]},{"fen":"C2aak3/9/4Rn3/3p1b1p1/9/9/6P2/9/3KA4/5A3 b - - 4 65","side":"한","best":"f10f9","bcp":-689,"dec":[["d7d6",-100000],["f8g10",-100000]]},{"fen":"4ka3/3ar4/5cr2/4p1pp1/8R/3nc1N2/3C2PP1/3AC4/4A4/4K4 w - - 3 42","side":"초","best":"g4f4","bcp":-828,"dec":[["d3d2",-1007],["d4d1",-982]]},{"fen":"3aa4/4k4/2ncc1C2/b1nN3pp/4p4/6P2/1PP4P1/9/9/2BK1RB2 w - - 1 40","side":"초","best":"c4d4","bcp":-250,"dec":[["f1d3",-470],["d7c5",-659]]},{"fen":"r1ba1an1r/4k4/c1n3c2/p1p1p1p1p/9/1C7/1PP1P2bB/C8/4A4/RBN1KAR2 w - - 2 10","side":"초","best":"g1g7","bcp":-453,"dec":[["c1d3",-949],["e4e5",-915]]},{"fen":"2ba1a2r/3rkn3/1Cn1b3c/p1p1p1p1p/9/R7R/1PP2PPP1/6NcC/4A4/1NB1KAB2 w - - 30 16","side":"초","best":"i3i7","bcp":211,"dec":[["i5c5",93],["i5d5",86]]},{"fen":"4k4/3ca4/9/2C6/7p1/1B2p1p2/4cb3/2N6/3AAK3/9 b - - 9 66","side":"한","best":"d9f9","bcp":520,"dec":[["e10f10",380],["e10d10",350]]},{"fen":"2ba1a3/1R2k3r/2nc1n1c1/2pppb2p/r5p2/9/P2PPBPP1/1C3N1C1/4AA3/RNB1K4 b - - 21 11","side":"한","best":"d10d9","bcp":-61,"dec":[["f8d9",-277],["e9e8",-976]]},{"fen":"C3ak3/R3a4/5n3/3p1b1p1/1rn6/5p3/4P1r2/1C1R5/4A4/3K1A3 b - - 3 49","side":"한","best":"f10f9","bcp":497,"dec":[["b6b10",360],["e9d10",310]]},{"fen":"3akaRnr/9/7c1/1pp5p/4n4/5P3/1P1B1P1P1/1r2cN1C1/3AK4/4CA2R w - - 3 25","side":"초","best":"d2d3","bcp":546,"dec":[["b4c4",252],["f5f6",315]]},{"fen":"1bR2a1b1/3ka4/8r/4C2B1/3PP4/9/5NPP1/1c3C3/4A4/r3KA3 w - - 8 56","side":"초","best":"f3d1","bcp":1392,"dec":[["e2d1",1065],["c10c1",29]]},{"fen":"c2k5/3a5/5a3/r2nnbR2/1pp6/3pc4/2P1N1PP1/4C1N2/3AA4/2BCK4 b - - 0 38","side":"한","best":"e7f5","bcp":-75,"dec":[["a10f10",-197],["c6c5",-286]]},{"fen":"3a1kb1r/4a4/R3c4/2p1p4/2p4p1/1C7/1PPP1B3/3N2R2/3NAA1r1/1c1KC4 b - - 3 35","side":"한","best":"h6h5","bcp":-1172,"dec":[["h6i6",-1339],["f10e10",-1307]]},{"fen":"9/r3kar2/2cBn4/1p1pb4/2Pp1p3/6R2/1P2BPP1P/7N1/R3N3C/3KAA3 b - - 0 47","side":"한","best":"a9a2","bcp":-633,"dec":[["a9b9",-976],["a9d9",-878]]},{"fen":"r1ba1a3/4k4/2n6/1pp1p1Bp1/6r2/4nN3/1PP2BCb1/2NC3c1/3AK4/1R3A2R w - - 1 24","side":"초","best":"i1h1","bcp":-169,"dec":[["d3d1",-342],["i1g1",-269]]},{"fen":"4ka2B/3ca4/9/1r7/5p3/9/2pRB4/3N5/4A4/1n1K1A3 w - - 2 62","side":"초","best":"d4d5","bcp":-474,"dec":[["d4d6",-708],["d4d9",-1043]]},{"fen":"3rkBr2/4a4/1c2c1n2/p2N2p1b/3pn4/9/1PP4PP/1C2B4/3KA4/R2A2RC1 w - - 12 20","side":"초","best":"a1a7","bcp":367,"dec":[["d7b8",174],["d7c9",-168]]},{"fen":"5k3/2n1aa3/2r6/5P3/4N4/1R5P1/3B1P3/4C1c2/4A4/3AK1c2 w - - 8 64","side":"초","best":"b5g5","bcp":1223,"dec":[["d4b7",753],["b5b10",748]]},{"fen":"3akaRnr/9/7c1/1pp1c3p/4C4/5P3/1P1B1P1P1/2rA1N1C1/4K4/5A2R w - - 1 27","side":"초","best":"g10g7","bcp":1111,"dec":[["f5f6",676],["d3d2",679]]},{"fen":"9/3ka4/5a3/p1rNpp3/3R5/3P2P2/9/3C5/c3K4/3ACA3 b - - 0 47","side":"한","best":"e9d8","bcp":-719,"dec":[["c7d7",-915],["d9d10",-923]]},{"fen":"1C1ackbr1/4a4/9/R1p2p3/2p3R2/9/1PPP1B3/3N5/4AA1r1/1N1KC4 b - - 4 41","side":"한","best":"e9f9","bcp":-1315,"dec":[["h2h6",-1643],["g10e7",-1606]]},{"fen":"2rck2n1/3a5/2n1c3B/1p7/9/4P4/2P5R/2N1CA3/5C3/2B1KA3 w - - 2 34","side":"초","best":"i8g5","bcp":1002,"dec":[["e5d5",749],["e1e1",667]]},{"fen":"4ka3/3a3r1/2n1cc1r1/1B2pbpp1/4n4/2N6/2P3PP1/3ACN3/4A4/3CK2R1 w - - 1 34","side":"초","best":"c5e6","bcp":-623,"dec":[["b7e5",-726],["c5a4",-727]]},{"fen":"2r1a2r1/3ka4/4bn3/pp1cpp2p/c2R5/5PP2/P3B4/2N1CN1CR/4A4/4KA1B1 b - - 0 25","side":"한","best":"e8b6","bcp":-58,"dec":[["c10c4",-295],["c10c3",-217]]},{"fen":"2b1ka3/3a1r3/1cn2r2c/1p2pb1pp/4n4/9/2PP2PP1/1N1ACN3/4A4/1B1C1KR2 w - - 14 24","side":"초","best":"b3d2","bcp":-825,"dec":[["b3c5",-949],["b3a5",-954]]},{"fen":"4ka3/3a3r1/5cr2/4p1pp1/1n7/4c1N2/3b2PP1/3AC4/4A3R/3CK4 w - - 0 40","side":"초","best":"d1d4","bcp":-833,"dec":[["e2f3",-959],["g4f4",-979]]},{"fen":"2bak4/4an3/9/2p1pC3/2p2R3/3PR2c1/2P1B2r1/2N1A1r2/4KA3/9 w - - 1 52","side":"초","best":"f7c7","bcp":-68,"dec":[["e5f5",-369],["f7f3",-325]]},{"fen":"2b1ka1b1/1r1a5/NcC2n2R/4p1pp1/R6c1/9/1PPP2PP1/4B4/4K4/3A1ABN1 b - - 4 16","side":"한","best":"e7e6","bcp":-791,"dec":[["h6h9",-984],["b9a9",-992]]},{"fen":"4k4/4aa3/2n1b4/p3b4/1p2R3C/5P3/BPP1N2PP/2N6/9/4KAr1c w - - 0 40","side":"초","best":"e1e2","bcp":53,"dec":[["e1e1",-90],["f5g5",-69]]},{"fen":"3ka4/5c3/4bb3/1r1pp1ppn/9/6P2/BPP1N4/CC7/2p1A3c/3AKN3 w - - 0 39","side":"초","best":"b3b7","bcp":97,"dec":[["e4d6",-446],["e4c5",-264]]},{"fen":"4ka3/3a3r1/2n3crc/1p2pbp1p/4n4/9/2PB2PP1/3A1NC2/3NA4/3CK2R1 w - - 3 30","side":"초","best":"g3e3","bcp":-653,"dec":[["h1g1",-848],["f3e5",-771]]},{"fen":"9/3k1a3/3ac4/pp1b1R3/5nr2/1PP6/6P1B/4B4/3AAN3/c3KC3 w - - 0 37","side":"초","best":"f7f9","bcp":826,"dec":[["f1d1",612],["f1f6",671]]},{"fen":"3rkr3/4a4/1N2c1n2/R5p1b/2p1n4/9/1PP4PP/1C2B4/3KA4/3A2RC1 w - - 1 22","side":"초","best":"a7d7","bcp":253,"dec":[["b8d7",-45],["e2d3",-100000]]},{"fen":"5a3/4a4/5k3/4n2c1/5pp2/P6C1/8P/4C4/3rK4/4A2B1 w - - 0 55","side":"초","best":"e2d2","bcp":-546,"dec":[["e2f3",-1924],["e2f1",-2414]]},{"fen":"r1bkc4/3a1a2r/4cn3/4nbpp1/1ppp5/4P2R1/BPP3PPB/2N1C1N2/4A2R1/3AKC3 b - - 51 26","side":"한","best":"e8h8","bcp":357,"dec":[["a10a8",163],["a10a7",169]]},{"fen":"1rbaa4/5k1c1/4c4/4pb1pn/2pn1R3/R5C2/1P1BP1P2/1C1N2N2/3AK4/5A3 b - - 3 30","side":"한","best":"h9b9","bcp":-956,"dec":[["c6b6",-1158],["h7h6",-1215]]},{"fen":"2ba1a2r/3rk4/1Cncb4/p1p1pp2p/4n4/9/1PPP2PP1/4C1Nc1/R3A4/1NB1KAB1R w - - 18 10","side":"초","best":"h4i4","bcp":151,"dec":[["b1c3",47],["i1i3",37]]},{"fen":"C2aca3/4kn3/r7c/p7p/1pn1C4/9/3PP3P/N1R2R3/4A4/2B1KA3 b - - 0 24","side":"한","best":"a8a10","bcp":-532,"dec":[["f9h8",-663],["i8i6",-638]]},{"fen":"9/5k3/3R1a3/p3C4/9/5P3/9/1r1CK4/9/3A1c3 b - - 0 65","side":"한","best":"a7b7","bcp":-960,"dec":[["f8e9",-1317],["f1b1",-1440]]},{"fen":"1b1R5/5k3/5a3/pp1n5/1PP1r4/4c4/6P1B/4B4/3AAN3/c3KC3 w - - 19 47","side":"초","best":"f2h3","bcp":1247,"dec":[["c6c7",895],["c6d6",1056]]},{"fen":"r4ab1r/3ka4/1C1n5/1ppbcp3/N1cR4p/9/1PP3PP1/4B2C1/4AA3/4K1N1R w - - 6 22","side":"초","best":"a6c5","bcp":143,"dec":[["a6c7",-43],["c4c5",0]]},{"fen":"3aca3/4rk3/5n3/1p1p1b3/7p1/3c5/PPR4PP/4CN1C1/4K4/3AA4 w - - 0 30","side":"초","best":"c4f4","bcp":0,"dec":[["h3h6",-143],["c4g4",-121]]},{"fen":"2ba2b2/2C1k4/1C1ca4/3Rnp3/cn7/p8/3PBP1P1/3N5/3KA4/2B1A4 w - - 5 41","side":"초","best":"d7c7","bcp":634,"dec":[["d7a7",432],["d7d8",174]]},{"fen":"r2ak1bnr/1c2a4/3n3c1/p1pb4p/3p1p3/4P4/PP4PP1/3RBN1C1/4K4/1B1A1AC1R w - - 2 15","side":"초","best":"d3d6","bcp":35,"dec":[["d3d4",-176],["i1i5",-176]]},{"fen":"1b3k3/3R5/5a3/pp1n5/1P1r5/4c4/6P1B/4B4/3AAN3/c3KC3 w - - 2 49","side":"초","best":"d9d10","bcp":1201,"dec":[["d9d8",1046],["f1f7",871]]},{"fen":"1nba5/4a4/1cn2k1c1/1pp2ppp1/9/P3P4/B2NPP1P1/N8/4A1r2/R2A1K1BC w - - 11 24","side":"초","best":"f1e1","bcp":-338,"dec":[["a3c2",-484],["d4c2",-519]]},{"fen":"1r3a3/3ak4/4N1n1r/b7b/4ppp1P/p8/BPP1P2P1/1c1K2C2/4A1RC1/5R1B1 b - - 0 34","side":"한","best":"e9e8","bcp":91,"dec":[["a5a4",-205],["b10b8",-179]]},{"fen":"3akC3/9/1c1nc3n/1ppbb1rpp/9/P8/3PP2PP/2N2N3/3K1A3/R1BA5 w - - 0 19","side":"초","best":"f10d10","bcp":-417,"dec":[["a5b5",-607],["a5a6",-608]]},{"fen":"4ka2R/4an3/4c4/pp2r4/4C4/1P2P1N2/3B2PP1/3C5/3AAK3/9 w - - 13 43","side":"초","best":"d3f1","bcp":1132,"dec":[["g5i6",1018],["b5c5",1025]]},{"fen":"r3car2/3ak4/c6n1/1p1pb2pp/1b1n5/9/1P1PBPPP1/1C1N1CN2/R2AAK3/R8 w - - 14 16","side":"초","best":"a2a8","bcp":592,"dec":[["a2a6",307],["d4d5",447]]},{"fen":"4kc1b1/9/3acR3/pp1bpp1p1/3P3r1/1P2P1N2/2P1N3P/1C2B4/4KA3/4A4 b - - 2 31","side":"한","best":"d8e9","bcp":-16,"dec":[["h6d6",-206],["d7a9",-230]]},{"fen":"1b1R5/3Bak3/9/pp1n5/1P1r5/4c4/4N1P2/4B4/3AA4/c3KC3 w - - 14 55","side":"초","best":"d9f6","bcp":1376,"dec":[["g4f4",561],["e2f2",641]]},{"fen":"4rab2/3k4r/2Ca5/1ppb1pn2/2cR5/1P6p/2PB2PP1/1C5N1/3KcA1R1/3N5 w - - 0 40","side":"초","best":"f2e2","bcp":220,"dec":[["h2h1",-315],["d4g2",-275]]},{"fen":"r2a1k1c1/5a3/7nc/4C3p/1R7/9/3PP3P/N4R3/4AA3/2B1K4 b - - 2 34","side":"한","best":"a10a7","bcp":-871,"dec":[["d10e9",-1012],["a10a8",-987]]},{"fen":"2ba1a1b1/4k3r/2n1cr2c/p1p1p2pp/6n2/6C2/1P1P1BPP1/2RC1N3/5K3/1BNA1AR2 w - - 16 14","side":"초","best":"c3c7","bcp":76,"dec":[["d1e2",-156],["d4d5",-147]]},{"fen":"3a1a3/4k4/9/6p2/1n1R1P3/P3r3C/9/9/9/3K5 w - - 1 56","side":"초","best":"d6b6","bcp":-387,"dec":[["a5b5",-887],["d6d3",-930]]}];const EVALQ=[{"fen":"4kc3/4a4/4nacr1/3R5/4p4/2N2PP2/5P3/4C4/4A4/1B1AKN3 b - - 6 55","side":"한","cw":94.5,"c0":518},{"fen":"1R1ck4/4a4/5n1c1/pp7/4p4/1N1P5/PP7/3C4b/4AA3/4K4 b - - 12 44","side":"한","cw":87.5,"c0":353},{"fen":"9/r3kar2/2cBn4/1p1pb4/2Pp1p3/6R2/1P2BPP1P/7N1/R3N3C/3KAA3 b - - 0 47","side":"한","cw":97.0,"c0":633},{"fen":"9/9/3r1k3/7pp/6R2/7P1/4BPP2/1p1A5/4A1b2/3K5 w - - 12 68","side":"초","cw":97.0,"c0":633},{"fen":"4k1br1/3a5/1rn1ca3/b5R1p/C2npp3/P5R2/1P3PP2/3N2N2/4AA3/2C1K4 b - - 8 29","side":"한","cw":86.5,"c0":338},{"fen":"3aka1b1/7r1/4cn3/pp1bpp2p/9/1P2P1R2/N1PP4P/1C2BN1C1/4K4/c3AA3 w - - 10 21","side":"초","cw":74.9,"c0":199},{"fen":"3a1a2r/4k4/3nc4/p1r3p1b/1n1P5/9/P3B2PB/2N1C1N2/4AR3/3RKA3 w - - 6 34","side":"초","cw":100.0,"c0":1453},{"fen":"r3a4/1C1ka4/2nc1n1c1/2ppb2pp/p8/9/1PP1BPP1N/R1N1C4/3AK4/5R3 b - - 2 21","side":"한","cw":86.5,"c0":338},{"fen":"1b1aa2b1/4k4/4cn3/pp4B2/1c2p4/3P5/PP4P2/2N2R2C/4A2r1/2RK1A3 b - - 0 28","side":"한","cw":83.9,"c0":300},{"fen":"1Rck1aR1C/4a4/2r6/5p3/3pn4/3bN4/8P/3AKN3/r8/4CA3 b - - 36 69","side":"한","cw":99.8,"c0":1119},{"fen":"2b1k4/4a1nR1/7P1/p2b1p3/c2p5/1N7/1P3PP2/9/4A4/2BAK1B2 w - - 3 34","side":"초","cw":99.5,"c0":963},{"fen":"5a3/3ak4/3cb4/3P2B2/1p7/9/1PP1NPP2/1c7/3CK4/3A1A1b1 w - - 13 24","side":"초","cw":99.2,"c0":872},{"fen":"2b1kb1R1/3a2n2/c7P/p4p3/3p5/1Nr6/1P2BPP2/9/4A4/1R1AK1B2 w - - 4 30","side":"초","cw":99.3,"c0":900},{"fen":"5k3/2n2a3/2r6/9/4N1B2/R6P1/5P3/4C4/4A4/3cK4 w - - 5 70","side":"초","cw":100.0,"c0":1921},{"fen":"R8/4ka1r1/3rc4/1p1p5/3n1p3/6N2/1P2BP2P/9/R2CN4/3KbA3 w - - 0 54","side":"초","cw":99.7,"c0":1043},{"fen":"4kc3/4a4/4car2/2pp4R/3p5/n5P2/4PP2N/3NC4/4AC3/1B1AK4 w - - 4 42","side":"초","cw":95.6,"c0":560},{"fen":"R8/1b1ka4/4b4/9/4r1pp1/P8/5P1P1/4C4/3AKA3/9 w - - 12 45","side":"초","cw":93.3,"c0":479},{"fen":"2b1aarb1/3k1n3/2n1cc2R/3pp4/2B2pp2/9/NP1P1PPP1/3A1CN2/1BC2K3/3A5 b - - 4 39","side":"한","cw":83.9,"c0":300},{"fen":"C2ck1nb1/2c6/1r1ab1R2/6pp1/4p4/1PP6/5PPP1/6N2/4K4/R2A1AB2 w - - 0 34","side":"초","cw":94.9,"c0":532},{"fen":"1bna2R2/4kacC1/9/5pp2/9/2NN5/P4P1P1/9/4A4/3K2B2 w - - 5 39","side":"초","cw":100.0,"c0":2119},{"fen":"1r2a4/4k4/1cn2n1c1/2ppb2pp/9/R8/1PP1BPP1N/2N1C4/3AK4/R8 w - - 0 25","side":"초","cw":94.9,"c0":532},{"fen":"3C2R2/3nak3/9/9/1N1n1p3/P1P6/5PP2/bC1N5/4AA3/5K3 b - - 0 55","side":"한","cw":100.0,"c0":3076},{"fen":"3ck4/3aa4/9/9/p6R1/7n1/1P7/5R3/4K4/4AA2N b - - 4 65","side":"한","cw":100.0,"c0":1762},{"fen":"1bn1a1R2/4kacC1/9/5pp2/9/2NN5/P4P1P1/9/4A4/3K2B2 b - - 4 38","side":"한","cw":100.0,"c0":1894},{"fen":"3c5/4k4/1R1a5/pp7/6b2/1N2p4/PP2c4/3A1A3/3C5/3K5 w - - 13 57","side":"초","cw":99.5,"c0":953},{"fen":"r1b1k1b2/4aa3/nc7/1pp1p3p/5p3/6r2/PP1BPN1PP/C6N1/4K4/R2A1AB1R b - - 6 16","side":"한","cw":74.0,"c0":190},{"fen":"3r1k2C/3n2R2/5a3/9/1N1n1p3/P1P6/5PP2/bC1N5/4AA3/5K3 b - - 2 53","side":"한","cw":100.0,"c0":2639},{"fen":"2ba1a1bC/r3k4/2n1cn2c/p1p1p2pp/9/9/1PP1P1PP1/1CN3N2/4A4/R1BAK1BR1 b - - 4 10","side":"한","cw":97.2,"c0":645},{"fen":"2ba1a1bC/r3k4/c1n4nc/p1p1p2pp/9/9/1PP1BPPPN/1CN6/4A4/1R1AK1BR1 b - - 12 14","side":"한","cw":94.1,"c0":504},{"fen":"5k3/5a3/9/5bpp1/9/1P3N3/5B3/3AKC3/6r2/4C4 b - - 2 47","side":"한","cw":94.5,"c0":517},{"fen":"2b2ab2/1r1ank3/6n1r/pc1p3p1/5pp2/9/BPP1P1NPP/1C1K5/6R1C/RN1A1c1B1 b - - 13 18","side":"한","cw":57.9,"c0":58},{"fen":"2ra1a3/b3k4/c4n3/C4b3/1Cn1pp2r/3N5/PP2P1PP1/2N1B4/4A4/1RB1KA3 w - - 3 19","side":"초","cw":45.9,"c0":-30},{"fen":"3nkaR2/2c1a4/9/b2pp1p2/3P3nC/7N1/2r4RP/6N2/r2AK4/4CA3 b - - 5 41","side":"한","cw":56.2,"c0":45},{"fen":"1nbaa2br/4k4/1cc2n3/1p1pp1p1p/2r6/7C1/P2PP1PP1/C1N5R/9/R1BAKANB1 w - - 16 9","side":"초","cw":51.0,"c0":7},{"fen":"3k5/3ca4/9/2C4N1/4p1p2/6p2/4cb1P1/1N2B4/b3A4/3AK4 w - - 17 59","side":"초","cw":42.0,"c0":-59},{"fen":"2bnk1b2/4a1c2/5a3/3pp1pp1/2r4n1/2P1P4/r3BN2P/1R4N1C/3AKR3/5A1C1 b - - 7 27","side":"한","cw":49.0,"c0":-7},{"fen":"r1ba1a1b1/4k4/1cn1cn2r/1pp2p1p1/8p/2P1N2R1/P3P1PP1/1CC3N2/4A4/RB1AK1B2 w - - 24 13","side":"초","cw":53.0,"c0":22},{"fen":"2b1ka2r/3ra2n1/1c2b4/p3npp1p/2p6/R8/1PP1BPPP1/2CN2N2/1C2AK1c1/1B1A4R b - - 25 13","side":"한","cw":57.1,"c0":52},{"fen":"3a1a3/b3k4/c1r5r/C2n5/3p1p3/2n5b/P1PP2PP1/2C1N4/3BA4/1RB1KA3 w - - 14 31","side":"초","cw":47.0,"c0":-22},{"fen":"5ar2/4ak3/2n6/p1c3pp1/2n6/3r4P/P1pb1P3/3RCA1N1/4A1R2/3CK4 w - - 12 43","side":"초","cw":56.3,"c0":46},{"fen":"3rckr2/4a4/2n2a3/3n1p3/1p5R1/R5P2/1p3CP2/5A1N1/4A4/1b2CK3 w - - 0 58","side":"초","cw":48.1,"c0":-14},{"fen":"r2a1a2r/5k3/1c1n5/p1pbpp2b/4cn2p/6C2/2PPPBPP1/1N3N1C1/5K3/RB1A1AR2 b - - 21 11","side":"한","cw":44.0,"c0":-44},{"fen":"3a1a2r/4k4/r3ccn2/p3b1pp1/5p3/4N4/P1P1P3P/1CC2N2R/5K3/RB1A1A1B1 b - - 4 12","side":"한","cw":45.5,"c0":-33},{"fen":"1rbakr3/4ac3/1C3n3/1p2pb1pp/2p1c4/R8/P5PP1/3N1N3/2C1A4/RB1K1A1B1 w - - 14 19","side":"초","cw":47.0,"c0":-22},{"fen":"3r1a1b1/4a4/2n2k3/p3n1pp1/2p2c2r/9/P1PBcP2P/2CN1N3/3RA3R/3ACK3 w - - 22 31","side":"초","cw":43.7,"c0":-46},{"fen":"4kc1b1/9/3acR3/pp1bpp1p1/3P3r1/1P2P1N2/2P1N3P/1C2B4/4KA3/4A4 b - - 2 31","side":"한","cw":52.2,"c0":16},{"fen":"1b1aa1nb1/4k4/1c5c1/pp3pn1r/4pr2p/1C1P5/PP2B1PP1/2N3NC1/4AR3/R3KAB2 b - - 27 14","side":"한","cw":56.3,"c0":46},{"fen":"3ak1b2/4a4/c1n1c1n1r/2p1b1p1p/3p4P/5R3/1PP1PP3/r2NBN3/3AK2CC/4A3R w - - 6 20","side":"초","cw":42.9,"c0":-52},{"fen":"r1ba1a1b1/4k4/1cn1cn2r/1pp2pp2/8p/2P1N2R1/P3P1PP1/1CC3N2/4A4/RB1AK1B2 b - - 23 12","side":"한","cw":47.1,"c0":-21},{"fen":"r1bak3r/4a4/2C2n3/1pp1pb1pp/1c7/5R3/P3c1PP1/1C1N1N3/3K5/RB1A1A1B1 w - - 2 13","side":"초","cw":52.9,"c0":21},{"fen":"3a1abnr/r3k4/c2n3c1/1ppb1p1p1/4p4/R6B1/1PPBPP2P/3N2CC1/4A3R/4KAN2 b - - 29 15","side":"한","cw":49.0,"c0":-7},{"fen":"r1ba1anb1/4k4/1cn1c3r/1p1p1pp1p/9/8R/P1P1P1PP1/1CCN2N2/4A4/RB1AK1B2 b - - 17 9","side":"한","cw":56.8,"c0":50},{"fen":"c3k2b1/5a3/3acC3/pp1bp1pp1/7r1/1P1PP1N2/2P1N3P/1C2B1R2/4K4/4AA3 w - - 1 28","side":"초","cw":54.9,"c0":36},{"fen":"1nbaa2br/4k4/1cc2n3/1p1pp1p1p/2r6/7C1/P2PP1PP1/C7R/4N4/R1BAKANB1 b - - 17 9","side":"한","cw":47.9,"c0":-15},{"fen":"1b2ka1n1/4a4/3n5/1pp1b1pp1/3p5/5R3/r1c1P1PP1/3N1NCC1/2RKA4/1B1A3Br w - - 0 16","side":"초","cw":52.9,"c0":21},{"fen":"rbna1ab1r/9/1c1k4c/pp3pp1p/2n6/4P2C1/P5PP1/6N1C/8R/RNBAKAB2 b - - 15 11","side":"한","cw":42.6,"c0":-54},{"fen":"3k5/3ca4/4c4/3bp4/7p1/2N2p3/3b4P/4B2N1/2C1A4/3A1K3 w - - 5 53","side":"초","cw":51.0,"c0":7},{"fen":"R2ak4/4a4/4c4/4bR3/p8/7n1/1P3Nr2/9/3C1K3/4AA2c w - - 7 51","side":"초","cw":51.9,"c0":14},{"fen":"3k5/4a4/3c5/3n5/4p1p2/1p1P1n1B1/1b1P1P1P1/3N1A3/4KAC2/4C4 b - - 12 53","side":"한","cw":55.2,"c0":38},{"fen":"3aa3R/2C2k3/1c1n5/1pp2p3/2c1P4/9/2PP1b3/1C2AN3/4K4/1B1A3r1 w - - 3 45","side":"초","cw":51.9,"c0":14},{"fen":"3ac4/3n1k3/5a3/5b3/2p3p2/5P3/r3N4/2C6/4AN3/3RKA3 w - - 3 47","side":"초","cw":25.0,"c0":-200},{"fen":"1b1a1a3/r3k4/3nc4/p4ppp1/2p3n2/3P3N1/1PP1B2c1/3NC2C1/R2K5/1B1AA4 b - - 7 15","side":"한","cw":16.9,"c0":-289},{"fen":"2ba1cb2/2Cka4/2n1c1r2/rpp1np2p/9/4P4/P2p1BPP1/C1R2N3/3A1R3/2BA1K3 b - - 1 25","side":"한","cw":12.1,"c0":-361},{"fen":"c2ak4/4a4/9/p2P5/9/2r2P3/9/3A5/1R2A4/4K4 w - - 3 66","side":"초","cw":14.7,"c0":-320},{"fen":"4ka3/3ca4/9/1P5R1/1B3p3/1p5B1/9/3N1r3/4A4/1n1KA4 w - - 10 52","side":"초","cw":4.4,"c0":-561},{"fen":"3ar4/3n1k3/2c2a3/2ppb1pp1/9/9/1P1N1BbPP/3A5/2rA5/1RBK5 b - - 27 49","side":"한","cw":0.0,"c0":-1652},{"fen":"4aa1C1/r3k4/3nc4/p2bp1pp1/3p5/6N2/1PP1c1n2/1C1N5/R2K5/1B1AA4 w - - 0 22","side":"초","cw":9.9,"c0":-401},{"fen":"r2akabr1/6R2/1ccn3Cn/1ppbp2pp/9/9/P1P1P2PP/2N1CN3/4K4/R1BA1A3 w - - 8 11","side":"초","cw":24.8,"c0":-202},{"fen":"r1ba3b1/2nkar3/5nc2/1ppp3pp/9/P8/4P1PP1/3NN3C/3KA4/RB1A2B1R b - - 15 15","side":"한","cw":17.7,"c0":-279},{"fen":"3a5/3nak2r/1cC2n3/1p3bp2/3p2p2/9/1P4bP1/2N2C3/9/R2AKAN2 w - - 0 32","side":"초","cw":17.8,"c0":-278},{"fen":"1rb2a3/3a1k3/1c3n3/1pp1pp1p1/9/1P7/2PP1n1Nr/2N1C4/9/R1BAKA1R1 w - - 1 18","side":"초","cw":17.5,"c0":-282},{"fen":"5a3/4a4/5k3/4n2c1/5pp2/P6C1/8P/4C4/3rK4/4A2B1 w - - 0 55","side":"초","cw":4.7,"c0":-546},{"fen":"1r3a3/4a4/4k4/4n2c1/4ppp2/p6C1/P1R1P2P1/2C1K4/1r7/2B1AR1B1 b - - 2 44","side":"한","cw":25.4,"c0":-196},{"fen":"rb1a1k1n1/4a4/3nc1r2/1p2p2p1/9/4p1P2/P1RPB1P2/1C1N3N1/4A4/3AK4 b - - 5 24","side":"한","cw":1.1,"c0":-813},{"fen":"3a2b1r/3nak3/7c1/2pp2p1p/9/5r1b1/R1P3P1P/3A1N3/4A4/2B2K1B1 b - - 9 40","side":"한","cw":0.0,"c0":-1574},{"fen":"2b1k4/4c4/9/1p1p1P1pp/2b6/1P7/2r4PP/3R5/9/5K3 w - - 16 60","side":"초","cw":0.1,"c0":-1363},{"fen":"3a2b1r/2Rna4/5k1c1/2ppb1p1p/6n2/2Cr5/2P1N2PP/3AKN3/4A4/2B4B1 w - - 2 30","side":"초","cw":0.1,"c0":-1221},{"fen":"4aa1C1/r3k4/3nc4/p2bp1pp1/2pP5/6N2/1PP1c1n2/1C1N5/R2K5/1B1AA4 b - - 9 21","side":"한","cw":8.9,"c0":-423},{"fen":"c2ak4/4a4/2r6/p2P5/1R7/5P3/9/3A5/4A4/4K4 w - - 1 65","side":"초","cw":18.6,"c0":-269},{"fen":"3ak4/4a4/9/p2P5/9/2r2P3/9/3AA4/1R7/c3K4 w - - 5 67","side":"초","cw":19.7,"c0":-255},{"fen":"rb1ak2n1/4a4/c2n4r/1p4p2/5p3/4P2P1/P1R2P3/C2N3N1/4AA3/4K4 w - - 13 33","side":"초","cw":2.3,"c0":-684},{"fen":"4ka1b1/1n2a4/4cn3/6pp1/p2p4P/9/p3rb1P1/1C1B5/4ACr2/3RKR3 w - - 0 39","side":"초","cw":0.0,"c0":-1523},{"fen":"3aa4/9/2n1ckC2/7pp/4PB3/3b5/1P2B1P2/9/3K5/9 b - - 6 54","side":"한","cw":4.4,"c0":-558},{"fen":"r1b1a4/3ka4/3c1n3/1ppn1b1pp/1r2p4/P4N3/R1PB2PP1/3C1N3/3KA3R/4A1B2 w - - 36 26","side":"초","cw":10.9,"c0":-382},{"fen":"rb1akabnr/9/c2n5/1p2p1pp1/9/C4P3/1PP1B1PP1/1C1N5/4K4/R2A1A1Nc w - - 0 11","side":"초","cw":2.0,"c0":-711},{"fen":"2C6/4ak3/5a3/4nb3/2p3p2/5P3/9/9/4A4/4KA3 w - - 0 52","side":"초","cw":2.2,"c0":-687},{"fen":"4ka2B/3ca4/9/1r7/5p3/9/2pRB4/3N5/4A4/1n1K1A3 w - - 2 62","side":"초","cw":6.9,"c0":-474},{"fen":"1b2aa3/4k4/5n3/1r7/2P1pp3/1B1Pc1CPb/P3B1P2/9/C2KAA3/9 w - - 2 46","side":"초","cw":13.5,"c0":-338},{"fen":"2ba1a1b1/2R6/4k1c2/6pp1/r1N4p1/P5n2/4c1PP1/1C2BC3/4A4/3AKNr2 b - - 5 24","side":"한","cw":13.4,"c0":-340},{"fen":"2back3/4a4/5n3/2p2b1p1/4p3r/R5PP1/9/4C1N2/3AA4/2c1KN3 w - - 10 41","side":"초","cw":4.5,"c0":-556}];
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const RUN={stage:{src:STG,n:()=>STN,key:'stg',name:'묘수풀이',acad:'mate'},end:{src:ENDG,n:()=>ENN,key:'stgE',name:'끝내기 연습',acad:'end'}};
+const RUNK=['stage','end','daily'];
+function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const DPOOL=STG.map((p,i)=>i).filter(i=>(i>=24&&i<72)||(i>=90&&i<180));
+function dailyPuz(){const k=dayKey();let h=7;for(const c of k)h=(h*131+c.charCodeAt(0))>>>0;return STG[DPOOL[h%DPOOL.length]]}
+function streakNow(){const D=st.daily||{};return D.last===dayKey()||D.last===dayKey(new Date(Date.now()-864e5))?(D.streak||0):0}
+function qList(q){if(q.kind==='daily')return[dailyPuz()];return RUN[q.kind].src.slice(q.stage*3,q.stage*3+3)}
+function qTitle(q){return q.kind==='daily'?'오늘의 한 문제':`${RUN[q.kind].name} ${q.stage+1}단계`}
+function toAcad(view){overlay('');st.quiz=null;st.quizOnly=null;st.acad=view||null;st.fen=null;st.moves=[];st.cur=0;sel=null;save();render();$('app').scrollTo(0,0)}
+const backTo=q=>()=>toAcad(q&&RUN[q.kind]?RUN[q.kind].acad:null);
+function stageGrid(kind){const R=RUN[kind];const S=st[R.key]||{};const N=R.n();let nx=-1;for(let k=0;k<N;k++)if(!S[k]&&(k===0||S[k-1])){nx=k;break}
+  let h=`<div class="stg">`;
+  for(let k=0;k<N;k++){const open=k===0||S[k-1];const c=S[k]||0;h+=`<button data-s="${k}" data-kind="${kind}" class="${c?'clr':open?'':'lock'}${k===nx?' nx':''}"${open?'':' disabled'}>${open?k+1:'🔒'}<small>${c?stars(c):open?Math.max(...R.src.slice(k*3,k*3+3).map(p=>p.n))+'수 외통':''}</small></button>`}
+  return h+'</div>'}
+function startRun(kind,k){st.quiz={kind,stage:k||0,pi:0,miss:0,msg:'',busy:false,solved:false,done:false};loadStagePuz()}
+const startStage=k=>startRun('stage',k);
+function loadStagePuz(){const q=st.quiz;const p=qList(q)[q.pi];q.solved=false;q.busy=false;q.free=false;q.over=false;q.msg='';q.hint=false;q.hintSq=null;
+  Object.assign(st,{fen:p.fen,moves:[],cur:0,flip:p.side==='한'});sel=null;save();render();$('app').scrollTo(0,0);getRules(0).then(()=>{render()})}
+async function stageMove(m){const q=st.quiz;const L=qList(q);const p=L[q.pi];const ply=st.moves.length;
+  q.busy=true;q.hintSq=null;await doMove(m);const r=await getRules(st.cur);
+  const used=Math.floor(ply/2)+1;const mated=!r.legal.size;
+  const head=`${qTitle(q)}${L.length>1?` · ${q.pi+1}/${L.length}`:''}`;
+  const fail=async(title,why,canGo)=>{q.miss++;q.msg='';render();await sleep(900);if(st.quiz!==q)return;snd('lose');
+    overlay(`<div class="card"><p>${head}</p><h3 style="color:#ff9a9a">${title}</h3><p>${why}</p><p class="sub" style="color:#e2cfa8">실패 ${q.miss}번</p><div class="ctrl" style="justify-content:center"><button class="pri" id="sRetry">재도전</button><button id="sRetryH">힌트 보고 재도전</button>${canGo?'<button id="sGoOn">계속 둬 보기</button>':''}<button id="sList">목록으로</button></div></div>`);
+    const retry=h=>{overlay('');st.moves=[];st.cur=0;q.busy=false;q.free=false;q.over=false;sel=null;q.msg='';q.hintSq=null;if(h){if(!q.hint){q.hint=true;q.miss++}q.hintSq=split(p.line[0])[0]}save();render()};
+    $('sRetry').onclick=()=>retry(false);$('sRetryH').onclick=()=>retry(true);$('sList').onclick=backTo(q);
+    const g=$('sGoOn');if(g)g.onclick=()=>{overlay('');q.over=true;defend()}};
+  const defend=async()=>{q.msg='상대가 받아요…';render();let rep=null;
+    if(!q.free&&!q.over&&st.moves[ply]===p.line[ply])rep=p.line[ply+1];
+    if(!rep){q.free=true;const E=await brain.call(['setoption name MultiPV value 1',posCmd(st.cur),'go depth 14 movetime 1500','setoption name MultiPV value 3']);if(st.quiz!==q)return;const bl=E.find(l=>l.startsWith('bestmove'));rep=bl&&bl.split(' ')[1]}
+    else await sleep(700);
+    if(st.quiz!==q)return;if(!rep||rep==='(none)'){q.busy=false;render();return}
+    await doMove(rep);q.msg=q.over?`<span style="color:#b8860b">${p.n}수를 넘겼어요. 외통까지 계속 둬 보세요.</span>`:`${p.n-used}수 남았어요.`;q.busy=false;render()};
+  if(mated&&(q.over||used>p.n)){q.miss++;q.busy=false;q.msg='';render();await sleep(900);if(st.quiz!==q)return;snd('lose');
+    overlay(`<div class="card"><p>${head}</p><h3 style="color:#ffd76a">외통은 맞아요!</h3><p>그런데 ${used}수가 걸렸어요. ${p.n}수 안에 끝나는 더 빠른 수가 있어요.</p><p class="sub" style="color:#e2cfa8">실패 ${q.miss}번</p><div class="ctrl" style="justify-content:center"><button class="pri" id="sRetry">재도전</button><button id="sRetryH">힌트 보고 재도전</button><button id="sList">목록으로</button></div></div>`);
+    const retry=h=>{overlay('');st.moves=[];st.cur=0;q.busy=false;q.free=false;q.over=false;sel=null;q.msg='';q.hintSq=null;if(h){if(!q.hint){q.hint=true;q.miss++}q.hintSq=split(p.line[0])[0]}save();render()};
+    $('sRetry').onclick=()=>retry(false);$('sRetryH').onclick=()=>retry(true);$('sList').onclick=backTo(q);return}
+  if(!mated){if(used>=p.n&&!q.over)return fail('실패',`${p.n}수 안에 외통을 만들지 못했어요.`,true);return defend()}
+  q.solved=true;q.busy=false;q.msg='<span style="color:var(--ok)">외통!</span>';
+  render();await sleep(900);if(st.quiz!==q)return;
+  if(q.kind==='daily'){const D=st.daily=st.daily||{};const t=dayKey();let first=false;
+    if(D.last!==t){first=true;D.streak=D.last===dayKey(new Date(Date.now()-864e5))?(D.streak||0)+1:1;D.last=t;D.best=Math.max(D.best||0,D.streak)}
+    save();snd('up');
+    overlay(`<div class="card"><p>오늘의 한 문제</p><h3 style="color:#ffd76a">성공!</h3><p style="font-size:28px;margin:4px 0">🔥 ${D.streak}일 연속</p><p class="sub" style="color:#e2cfa8">${first?'내일도 한 문제 풀고 기록을 이어가요.':'오늘 기록은 이미 남았어요.'} 최고 ${D.best}일</p><div class="ctrl" style="justify-content:center"><button class="pri" id="sList">아카데미로</button></div></div>`);
+    $('sList').onclick=backTo(q);save();render();return}
+  if(q.pi===L.length-1){const R=RUN[q.kind];const sc=q.miss===0?3:q.miss<=2?2:1;st[R.key]=st[R.key]||{};const before=st[R.key][q.stage]||0;st[R.key][q.stage]=Math.max(before,sc);save();snd('up');
+    const nxt=q.stage+1<R.n();
+    overlay(`<div class="card"><p>${qTitle(q)}</p><h3 style="color:#ffd76a">클리어!</h3><p style="font-size:30px;color:#ffd76a;margin:4px 0">${stars(sc)}</p><p class="sub" style="color:#e2cfa8">실패 ${q.miss}번${before&&sc<=before?' · 최고 기록 '+stars(before):''}</p><div class="ctrl" style="justify-content:center">${nxt?'<button class="pri" id="sNext">다음 단계</button>':''}<button id="sAgain">이 단계 다시</button><button id="sList">목록으로</button></div></div>`);
+    const nb=$('sNext');if(nb)nb.onclick=()=>{overlay('');startRun(q.kind,q.stage+1)};$('sAgain').onclick=()=>{overlay('');startRun(q.kind,q.stage)};$('sList').onclick=backTo(q)}
+  else{snd('win');overlay(`<div class="card"><p>${head}</p><h3 style="color:#ffd76a">성공!</h3><p>외통이에요. 남은 문제 ${L.length-1-q.pi}개</p><div class="ctrl" style="justify-content:center"><button class="pri" id="sGo2">다음 문제</button><button id="sList">목록으로</button></div></div>`);
+    $('sGo2').onclick=()=>{overlay('');q.pi++;loadStagePuz()};$('sList').onclick=backTo(q)}
+  save();render()}
+function renderStage(el,q){const L=qList(q);const p=L[q.pi];
+  let h=`<h2>${qTitle(q)}${L.length>1?` · ${q.pi+1}/${L.length}`:''}</h2><p><b style="color:${p.side==='초'?'var(--cho)':'var(--han)'}">${p.side}</b> 차례예요. <b>${p.n}수</b> 안에 외통을 만드세요.${p.n>1?' 상대는 가장 오래 버티는 수로 받아요.':''}</p><p class="sub">실패 ${q.miss}번${q.hint?' · 힌트 사용':''} · 틀린 수를 둬도 상대가 받으며 계속 진행돼요</p><p>${q.msg||'&nbsp;'}</p>`;
+  h+=q.solved?'':`<div class="ctrl"><button id="sHint">힌트 (움직일 기물)</button><button id="sRe">처음부터</button><button id="sOut">목록으로</button></div>`;
+  el.innerHTML=h;const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on('sHint',async()=>{if(q.busy)return;let m=p.line[st.moves.length];if(q.free){q.busy=true;q.msg='힌트를 찾는 중…';render();const L=await brain.call(['setoption name MultiPV value 1',posCmd(st.cur),'go depth 18 movetime 5000','setoption name MultiPV value 3']);q.busy=false;q.msg='';const c=parseInfo(L)[0];m=c&&c.pv[0]}if(!m){render();return}if(!q.hint){q.hint=true;q.miss++}q.hintSq=split(m)[0];render()});
+  on('sRe',()=>{if(q.busy)return;q.free=false;q.over=false;st.moves=[];st.cur=0;sel=null;q.msg='';save();render()});
+  on('sOut',backTo(q))}
+
+// ---- 포진 연습
+const SNAME=k=>k.split(' ')[0];
+function startOpen(cho,han,side){const key=SNAME(cho)+'|'+SNAME(han);if(!OPEN[key])return;
+  st.quiz={kind:'open',key,side,miss:0,busy:false,done:false,msg:'',hintSq:null,solved:false};
+  Object.assign(st,{fen:null,cho,han,moves:[],cur:0,flip:side==='한'});sel=null;save();render();$('app').scrollTo(0,0);
+  getRules(0).then(()=>{render();if(side==='한')openReply()})}
+async function openReply(){const q=st.quiz;if(!q||q.kind!=='open')return;const L=OPEN[q.key].line;const n=st.moves.length;
+  if(n>=L.length)return openDone();if(sideName(n)===q.side)return;q.busy=true;render();await sleep(500);if(st.quiz!==q)return;await doMove(L[n]);q.busy=false;render();if(st.moves.length>=L.length)openDone()}
+async function openMove(m){const q=st.quiz;const O=OPEN[q.key];const n=st.moves.length;q.hintSq=null;
+  if(m===O.line[n]){q.msg='<span style="color:var(--ok)">좋아요, 1순위 수예요.</span>';await doMove(m);if(st.moves.length>=O.line.length)return openDone();return openReply()}
+  q.busy=true;await doMove(m);
+  if((O.alt[n]||[]).includes(m))q.msg='<span style="color:#b8860b">나쁘지 않은 수예요. 그래도 엔진 1순위 수순을 익혀 봐요. 다시 두세요.</span>';
+  else{q.miss++;q.msg='<span style="color:var(--bad)">정석 수순이 아니에요. 표시한 기물을 움직여 보세요.</span>';q.hintSq=split(O.line[n])[0]}
+  render();await sleep(800);if(st.quiz!==q)return;st.moves=st.moves.slice(0,n);st.cur=n;q.busy=false;sel=null;save();render()}
+function openDone(){const q=st.quiz;q.solved=true;q.busy=false;const sc=q.miss===0?3:q.miss<=3?2:1;st.openS=st.openS||{};const k=q.key+'|'+q.side;st.openS[k]=Math.max(st.openS[k]||0,sc);save();snd('up');
+  overlay(`<div class="card"><p>포진 연습 · ${q.key.replace('|',' 대 ')}</p><h3 style="color:#ffd76a">10수 완료!</h3><p style="font-size:30px;color:#ffd76a;margin:4px 0">${stars(sc)}</p><p class="sub" style="color:#e2cfa8">틀린 횟수 ${q.miss}번</p><div class="ctrl" style="justify-content:center"><button class="pri" id="oAgain">다시 두기</button><button id="oOther">다른 포진</button></div></div>`);
+  $('oAgain').onclick=()=>{overlay('');startOpen(st.cho,st.han,q.side)};$('oOther').onclick=()=>toAcad('open');render()}
+function renderOpen(el,q){const mine=Math.ceil(st.moves.filter((m,i)=>sideName(i)===q.side).length);
+  el.innerHTML=`<h2>포진 연습 · ${q.key.replace('|',' 대 ')}</h2><p>나는 <b style="color:${q.side==='초'?'var(--cho)':'var(--han)'}">${q.side}</b>. 엔진 1순위 수순을 따라 10수를 둬요. 상대 수는 자동으로 둬요.</p><p class="sub">${Math.min(10,mine)}/10수 · 틀린 횟수 ${q.miss}</p><p>${q.msg||'&nbsp;'}</p>
+  <div class="ctrl"><button id="oHint">힌트 (움직일 기물)</button><button id="oRe">처음부터</button><button id="oOut">그만하기</button></div>`;
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on('oHint',()=>{if(q.busy||q.solved)return;const m=OPEN[q.key].line[st.moves.length];if(m){q.hintSq=split(m)[0];render()}});
+  on('oRe',()=>{if(q.busy)return;overlay('');startOpen(st.cho,st.han,q.side)});on('oOut',()=>toAcad('open'))}
+
+// ---- 수 읽기 / 형세 맞히기
+function pickSet(N){const a=[...Array(N).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,10)}
+function startQuizSet(kind){const src=kind==='read'?READ:EVALQ;st.quiz={kind,set:pickSet(src.length),qi:0,score:0,ans:null,done:false};loadQ()}
+function loadQ(){const q=st.quiz;const src=q.kind==='read'?READ:EVALQ;const p=src[q.set[q.qi]];q.ans=null;
+  if(q.kind==='read'){const o=[{m:p.best,cp:p.bcp,best:true},...p.dec.map(([m,cp])=>({m,cp}))];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}q.opts=o}
+  Object.assign(st,{fen:p.fen,moves:[],cur:0,flip:p.side==='한'});sel=null;save();render();$('app').scrollTo(0,0);getRules(0).then(()=>render())}
+const OPC=['#1f4fd1','#d97706','#9333ea'];
+const cpWin=cp=>100/(1+Math.exp(-0.0055*cp));
+const evalCls=cw=>cw>=65?0:cw<=35?2:1;const EVN=['초 유리','비슷','한 유리'];
+function answerQ(k){const q=st.quiz;if(q.ans!=null)return;q.ans=k;const src=q.kind==='read'?READ:EVALQ;const p=src[q.set[q.qi]];
+  const ok=q.kind==='read'?q.opts[k].best:evalCls(p.cw)===k;if(ok)q.score++;snd(ok?'win':'lose');save();render();
+  const b=boardAt(0);let det;
+  if(q.kind==='read')det=q.opts.map((o,j)=>`<p style="margin:2px 0;${o.best?'color:#9be39b;font-weight:700':''}">${j+1}. ${kor(b,o.m)} · ${p.side} 승률 ${cpWin(o.cp).toFixed(0)}%${o.best?' (최선)':''}</p>`).join('');
+  else det=`<p>엔진 판단: <b>${EVN[evalCls(p.cw)]}</b></p><p class="sub" style="color:#e2cfa8">초 승률 ${p.cw.toFixed(0)}% · 초 기준 점수 ${(p.c0/100).toFixed(1)}</p>`;
+  overlay(`<div class="card"><p>${q.kind==='read'?'수 읽기 퀴즈':'형세 맞히기'} · ${q.qi+1}/10</p><h3 style="color:${ok?'#ffd76a':'#ff9a9a'}">${ok?'정답!':'아쉬워요'}</h3>${det}<div class="ctrl" style="justify-content:center"><button class="pri" id="qN2">${q.qi<9?'다음 문제':'결과 보기'}</button><button id="qV">판 다시 보기</button></div></div>`);
+  $('qN2').onclick=()=>{overlay('');nextQ()};$('qV').onclick=()=>overlay('')}
+function nextQ(){const q=st.quiz;if(q.qi<9){q.qi++;return loadQ()}
+  st.best=st.best||{};const before=st.best[q.kind];st.best[q.kind]=Math.max(before||0,q.score);save();snd('up');
+  overlay(`<div class="card"><p>${q.kind==='read'?'수 읽기 퀴즈':'형세 맞히기'}</p><h3 style="color:#ffd76a">${q.score}/10</h3><p class="sub" style="color:#e2cfa8">${before!=null?'최고 기록 '+Math.max(before,q.score)+'/10':'첫 기록이에요'}</p><div class="ctrl" style="justify-content:center"><button class="pri" id="qAgain">한 세트 더</button><button id="qHub">아카데미로</button></div></div>`);
+  $('qAgain').onclick=()=>{overlay('');startQuizSet(q.kind)};$('qHub').onclick=()=>toAcad()}
+function renderRQ(el,q){const src=q.kind==='read'?READ:EVALQ;const p=src[q.set[q.qi]];const b=boardAt(0);let h;
+  if(q.kind==='read'){h=`<h2>수 읽기 퀴즈 · ${q.qi+1}/10</h2><p><b style="color:${p.side==='초'?'var(--cho)':'var(--han)'}">${p.side}</b> 차례예요. 판에 표시한 세 수 중 가장 좋은 수는?</p><div class="list">`+
+    q.opts.map((o,k)=>{const w=cpWin(o.cp);const rv=q.ans!=null;return `<button class="item" data-o="${k}" style="${rv&&o.best?'outline:3px solid var(--ok);':''}${rv&&q.ans===k&&!o.best?'outline:3px solid var(--bad);':''}"><span><b style="color:${OPC[k]}">${k+1}</b> &nbsp;<b>${kor(b,o.m)}</b></span><span class="sub">${rv?`${p.side} 승률 ${w.toFixed(0)}%${o.best?' · 최선':''}`:''}</span></button>`}).join('')+'</div>'}
+  else{h=`<h2>형세 맞히기 · ${q.qi+1}/10</h2><p><b style="color:${p.side==='초'?'var(--cho)':'var(--han)'}">${p.side}</b> 차례예요. 지금 형세는 어떤가요?</p><p class="sub">기물 점수 · 초 ${total(b,true)}점 · 한 ${total(b,false)}점 (덤 포함)</p><div class="ctrl">`+
+    EVN.map((t,k)=>{const rv=q.ans!=null;const ok=evalCls(p.cw)===k;return `<button data-o="${k}" style="${rv&&ok?'outline:3px solid var(--ok);':''}${rv&&q.ans===k&&!ok?'outline:3px solid var(--bad);':''}">${t}</button>`}).join('')+'</div>';
+    if(q.ans!=null)h+=`<div class="win" style="margin-top:10px"><div class="c" style="width:${p.cw}%;background:var(--cho)">초 ${p.cw.toFixed(0)}%</div><div class="h" style="width:${100-p.cw}%;background:var(--han)">${(100-p.cw).toFixed(0)}% 한</div></div><p class="sub">엔진 판단: ${EVN[evalCls(p.cw)]} (초 기준 점수 ${(p.c0/100).toFixed(1)}, 1.0 ≈ 졸 하나)</p>`}
+  if(q.ans!=null){const ok=q.kind==='read'?q.opts[q.ans].best:evalCls(p.cw)===q.ans;h+=`<p class="big" style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'정답!':'아쉬워요'}</p><div class="ctrl"><button class="pri" id="qN">${q.qi<9?'다음 문제':'결과 보기'}</button><button id="qX">그만하기</button></div>`}
+  else h+=`<p class="sub" style="margin-top:8px">맞힌 개수 ${q.score}</p><div class="ctrl"><button id="qX">그만하기</button></div>`;
+  el.innerHTML=h;el.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>answerQ(+x.dataset.o));
+  const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};on('qN',nextQ);on('qX',()=>toAcad())}
+function quizArrows(){const q=st.quiz;if(st.mode!=='quiz'||!q||q.kind!=='read'||!q.opts)return '';let h='';
+  q.opts.forEach((o,k)=>{const[f,t]=split(o.m);if(f===t)return;const[x1,y1]=px(f),[x2,y2]=px(t);const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);const c=q.ans!=null&&!o.best?'#999':OPC[k];
+    h+=`<line x1="${x1+dx/d*20}" y1="${y1+dy/d*20}" x2="${x2-dx/d*24}" y2="${y2-dy/d*24}" stroke="${c}" stroke-width="7" stroke-linecap="round" opacity=".85"/><circle cx="${x2-dx/d*14}" cy="${y2-dy/d*14}" r="13" fill="${c}"/><text x="${x2-dx/d*14}" y="${y2-dy/d*14+5}" font-size="15" font-weight="900" fill="#fff" text-anchor="middle">${k+1}</text>`});return h}
+
+// ---- 아카데미 첫 화면
+function renderHub(el){const D=st.daily||{};const done=D.last===dayKey();const dp=dailyPuz();const cnt=k=>Object.keys(st[k]||{}).length;const best=k=>st.best&&st.best[k]!=null?st.best[k]+'/10':'-';
+  const card=(id,ic,t,s)=>`<button id="${id}"><span class="ic">${ic}</span><b>${t}</b><span class="sub">${s}</span></button>`;
+  el.innerHTML=`<h2>아카데미</h2>
+  <div class="daily"><div><b>오늘의 한 문제</b><div style="font-size:13px;opacity:.85">${dp.n}수 외통 · ${done?'오늘 완료 ✓':'아직 안 풀었어요'}</div></div><div class="fire">🔥 ${streakNow()}일</div><button class="pri" id="aDaily">${done?'다시 풀기':'풀기'}</button></div>
+  <div class="menu">${card('aMate','妙','묘수풀이',`${cnt('stg')}/${STN} 단계`)}${card('aEnd','終','끝내기 연습',`${cnt('stgE')}/${ENN} 단계`)}${card('aOpen','布','포진 연습','상차림별 첫 10수')}${card('aRead','讀','수 읽기 퀴즈',`세 수 중 최선 · 최고 ${best('read')}`)}${card('aEval','勢','형세 맞히기',`유리·비슷·불리 · 최고 ${best('eval')}`)}${card('aWeak','弱','내 약점 문제',`${st.puz.length}문제 · 복기에서 모임`)}</div>`;
+  const on=(id,f)=>{$(id).onclick=f};
+  on('aDaily',()=>startRun('daily',0));on('aMate',()=>toAcad('mate'));on('aEnd',()=>toAcad('end'));on('aOpen',()=>toAcad('open'));
+  on('aRead',()=>startQuizSet('read'));on('aEval',()=>startQuizSet('eval'));on('aWeak',()=>{if(st.puz.length)nextQuiz();else setMode('solo')})}
+function renderAcadSub(el,v){const back='<div class="ctrl" style="margin-bottom:8px"><button id="aBack">← 아카데미</button></div>';
+  if(v==='mate')el.innerHTML=back+`<h2>묘수풀이</h2><p class="sub">한 단계에 3문제. 정해진 수 안에 외통을 만들면 클리어, 다음 단계가 열려요. 깬 단계는 다시 도전할 수 있어요.</p>`+stageGrid('stage');
+  else if(v==='end')el.innerHTML=back+`<h2>끝내기 연습</h2><p class="sub">기물이 얼마 남지 않은 끝내기 장면이에요. 남은 기물로 외통을 만드는 법을 익혀요. 한 단계 3문제.</p>`+stageGrid('end');
+  else if(v==='open'){const opt=Object.keys(SETUP).map(k=>`<option>${k}</option>`).join('');const S=st.openS||{};
+    el.innerHTML=back+`<h2>포진 연습</h2><p class="sub">상차림을 고르면 엔진 1순위 수순으로 첫 10수를 따라 둬요. 정석이 아닌 수를 두면 되돌리고 알려 줘요.</p><div class="grid2"><label class="f">초 상차림<select id="oCho">${opt}</select></label><label class="f">한 상차림<select id="oHan">${opt}</select></label><label class="f">내 편<select id="oSide"><option>초</option><option>한</option></select></label></div><div class="ctrl" style="margin-top:10px"><button class="pri" id="oGo">시작</button></div>`+
+      (Object.keys(S).length?`<p class="sub" style="margin-top:10px">완료한 포진: ${Object.entries(S).map(([k,v])=>`${k.split('|').slice(0,2).join(' 대 ')}(${k.split('|')[2]}) ${stars(v)}`).join(', ')}</p>`:'');
+    $('oCho').value=st.cho;$('oHan').value=st.han;$('oGo').onclick=()=>startOpen($('oCho').value,$('oHan').value,$('oSide').value)}
+  $('aBack').onclick=()=>toAcad();el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>startRun(b.dataset.kind,+b.dataset.s))}
+function renderQuiz(){if(st.mode!=='quiz')return;const el=$('pQuiz');const q=st.quiz;const P=st.puz;
+  if(q&&RUNK.includes(q.kind))return renderStage(el,q);
+  if(q&&q.kind==='open')return renderOpen(el,q);
+  if(q&&(q.kind==='read'||q.kind==='eval'))return renderRQ(el,q);
+  if(!q){if(st.acad)return renderAcadSub(el,st.acad);return renderHub(el)}
+  const p=P[q.idx];if(!p){st.quiz=null;return renderQuiz()}
+  let h=`<h2>내 약점 문제 ${q.idx+1}/${P.length}</h2><p><b>${p.side}</b> 차례예요. 이 국면에서 최선의 수는?</p><p class="sub">실전에서는 ${esc(p.played)}를 뒀던 장면이에요. 맞힌 기록 ${p.ok}/${p.tries}</p>`;
+  if(q.done){const jd=st.moves.length?judgeMove(0):null;
+    if(!jd)h+='<p class="sub">채점 중…</p>';
+    else{const ok=jd.j<=1;if(!q.scored){q.scored=true;p.tries++;if(ok)p.ok++;save()}
+      h+=q.skipped?`<p class="big">정답은 이 수예요</p>`:`<p class="big" style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'정답!':'아쉬워요'}</p>${verdictHtml(0)}<p class="sub" style="margin-top:6px">엔진 최선: <b>${esc(jd.best?kor(boardAt(0),jd.best):p.bestK)}</b></p>`}
+    h+=`<div class="ctrl" style="margin-top:10px"><button class="pri" id="qNext">다음 문제</button><button id="qRetry">다시 풀기</button><button id="qQuit">그만하기</button></div>`}
+  else h+=`<div class="ctrl" style="margin-top:10px"><button id="qSkip">답 보기</button><button id="qQuit">그만하기</button></div>`;
+  el.innerHTML=h;
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on('qNext',nextQuiz);on('qRetry',()=>{st.moves=[];st.cur=0;q.done=false;q.scored=false;q.skipped=false;sel=null;save();render();pump()});
+  on('qQuit',()=>{st.quiz=null;st.quizOnly=null;save();render()});on('qSkip',()=>{if(!st.moves.length){st.moves=[p.best];st.cur=1;q.done=true;q.scored=true;q.skipped=true;p.tries++;save();getRules(1).then(()=>{render();pump()});render()}})}
+function nextQuiz(){const P=st.puz;if(!P.length)return;const prev=st.quiz?st.quiz.idx:-1;
+  const order=P.map((p,i)=>[i,(p.ok/(p.tries||1))+(p.tries?0:-1)+Math.random()*0.3]).filter(x=>x[0]!==prev||P.length===1).sort((a,b)=>a[1]-b[1]);
+  let O2=order;if(st.quizOnly){const f=order.filter(x=>P[x[0]].gid===st.quizOnly);if(f.length)O2=f}
+  const idx=O2[0][0];const p=P[idx];st.quiz={idx,done:false,scored:false};Object.assign(st,{fen:p.fen,moves:[],cur:0,flip:p.side==='한'});sel=null;save();render();getRules(0).then(()=>{render();pump()})}
+
+// ---------------- 모드 전환
+
+// ---------------- 랭킹 (공용 db: rank/<내 id> 문서에 요약 한 줄)
+let rkTab='rank',rkRows=null,rkErr='',rkLoad=false,rkT=null,rkLast='',rkMore=false,rkEdit=false;
+function myRk(){const all=st.games.filter(x=>!x.hint),w=all.filter(x=>x.win).length;const S=st.stg||{},B=st.best||{},D=st.daily||{};
+  return{nick:String(st.nick||'').slice(0,12),rank:st.rank||0,wp:st.wp||0,w,l:all.length-w,stg:Object.keys(S).length,stars:Object.values(S).reduce((a,b)=>a+(+b||0),0),stgE:Object.keys(st.stgE||{}).length,read:B.read||0,ev:B.eval||0,streak:streakNow(),dbest:D.best||0,day:D.last||''}}
+let rkLastT=0,rkFail=0,rkAdmin=false,rkDel='';
+// 랭킹 줄 저장: 최소 16초 간격, 실패하면(규칙상 아직 이르면) 잠시 뒤 다시
+function rkQueue(){if(!gDb||!gUid||!st.nick)return;clearTimeout(rkT);const wait=Math.max(1500,rkLastT+16000-Date.now());rkT=setTimeout(async()=>{const m=myRk();const j=JSON.stringify(m);if(j===rkLast)return;try{await gDb.doc('rank/'+gUid).set({...m,at:Date.now()});rkLast=j;rkLastT=Date.now();rkFail=0}catch(e){console.warn('rank',e);if(++rkFail<30){rkLastT=Date.now()+14000;rkQueue()}}},wait)}
+const minW=r=>{let t=0;for(let k=0;k<r;k++)t+=NEED(k);return t};
+const RKS={
+  rank:{name:'급수',sort:(a,b)=>b.rank-a.rank||b.wp-a.wp||(b.w/Math.max(1,b.w+b.l))-(a.w/Math.max(1,a.w+a.l))||b.w-a.w,
+    sc:r=>[LVN(r.rank),`승포인트 ${r.wp} · ${r.w}승 ${r.l}패`]},
+  acad:{name:'아카데미',sort:(a,b)=>b.stg-a.stg||b.stars-a.stars||(b.read+b.ev)-(a.read+a.ev)||b.stgE-a.stgE,
+    sc:r=>[`묘수 ${r.stg}단계`,`★${r.stars} · 끝내기 ${r.stgE} · 수읽기 ${r.read} · 형세 ${r.ev}`]},
+  day:{name:'출석',sort:(a,b)=>b.streak-a.streak||b.dbest-a.dbest,sc:r=>[`${r.streak}일 연속`,`최고 ${r.dbest}일`]}};
+function weekKey(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return dayKey(d)}
+async function rkFetch(){if(!gDb||rkLoad)return;rkLoad=true;rkErr='';renderRank();const tm=setTimeout(()=>{if(rkLoad){rkLoad=false;rkErr='랭킹을 불러오지 못했어요. 잠시 뒤 새로고침을 눌러 주세요.';renderRank()}},10000);
+  try{const q=await gDb.collection('rank').get();clearTimeout(tm);const now=Date.now();
+    rkRows=q.docs.map(d=>{const v=d.data()||{};const n=k=>Math.max(0,Math.min(1e6,+v[k]||0));return{id:d.id,nick:String(v.nick||'').slice(0,12)||'이름 없음',rank:Math.min(26,n('rank')),wp:Math.round((+v.wp||0)),w:n('w'),l:n('l'),stg:n('stg'),stars:n('stars'),stgE:n('stgE'),read:n('read'),ev:n('ev'),streak:n('streak'),dbest:n('dbest'),at:+v.at||0,day:String(v.day||'')}})
+      .filter(r=>r.id===gUid||(now-r.at<30*864e5&&r.w>=minW(r.rank)&&r.wp<=NEED(r.rank)&&r.wp>=-3&&r.read<=10&&r.ev<=10&&r.streak<=r.dbest));
+    if(window.WEB&&!rkAdmin)rkAdmin=await window.WEB.isAdmin();
+    {const mine=rkRows.find(r=>r.id===gUid);if(mine&&!st.nick&&mine.nick&&mine.nick!=='이름 없음'){st.nick=mine.nick;save()}}for(const r of rkRows)if(r.day!==dayKey()&&r.day!==dayKey(new Date(now-864e5)))r.streak=0}
+  catch(e){clearTimeout(tm);rkErr='랭킹을 불러오지 못했어요. 잠시 뒤 새로고침을 눌러 주세요.'}rkLoad=false;renderRank()}
+function rkList(kind){const rows=(rkRows||[]).filter(r=>r.id!==gUid);if(st.nick)rows.push({id:gUid,...myRk()});return rows.sort(RKS[kind].sort)}
+function renderRank(){if(st.mode!=='rank')return;const el=$('pRank');
+  if(!gDb){el.innerHTML=`<h2>랭킹</h2><p class="sub">랭킹 저장소에 연결하는 중이에요…${window.WEB?'':' 계속 이 화면이면 Claude에 로그인된 상태로 열어 주세요.'}</p>`;return}
+  if(!st.nick&&window.WEB){el.innerHTML='<h2>랭킹</h2><p class="sub">랭킹에 참가하려면 초대 코드와 닉네임이 필요해요.</p><div class="ctrl" style="margin-top:10px"><button class="pri" id="rkJoin">참가하기</button></div>';$('rkJoin').onclick=()=>nickGate();return}
+  if(!st.nick){el.innerHTML=`<h2>랭킹 닉네임 정하기</h2><p class="sub">랭킹에는 닉네임만 보여요. 계정 이름이나 기보는 올라가지 않아요. <b>한 번 정하면 바꿀 수 없어요.</b></p>
+    <label class="f">닉네임 (2~12자)<input id="rkNick" maxlength="12" style="display:block;width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid var(--line);border-radius:10px;margin-top:4px" value="${esc(st.nick||'')}" placeholder="예) 장기왕"></label><div class="err" id="rkE"></div>
+    <div class="ctrl" style="margin-top:10px"><button class="pri" id="rkOk">랭킹 참가</button></div>`;
+    $('rkOk').onclick=()=>{const v=$('rkNick').value.trim().replace(/\s+/g,' ');if(v.length<2){$('rkE').textContent='2자 이상 입력해 주세요.';return}
+      if((rkRows||[]).some(r=>r.id!==gUid&&r.nick===v)){$('rkE').textContent='이미 쓰는 닉네임이에요.';return}
+      if(rkEdit!==v){rkEdit=v;$('rkE').textContent=`'${v}'(으)로 정할까요? 바꿀 수 없으니 맞으면 한 번 더 눌러 주세요.`;$('rkOk').textContent='이 닉네임으로 확정';return}st.nick=v;rkEdit=false;rkLast='';save();rkQueue();renderRank();if(!rkRows)rkFetch()};
+    if(!rkRows&&!rkLoad)rkFetch();return}
+  if(!rkRows&&!rkLoad&&!rkErr){rkFetch();return}
+  const K=RKS[rkTab],list=rkList(rkTab),pos=list.findIndex(r=>r.id===gUid)+1;
+  const W=st.rkWeek&&st.rkWeek.wk===weekKey()?st.rkWeek:(st.rkWeek={wk:weekKey(),pos:{}});if(pos&&rkRows&&W.pos[rkTab]==null){W.pos[rkTab]=pos;save()}
+  const dlt=pos&&W.pos[rkTab]?W.pos[rkTab]-pos:0;const me=myRk(),ms=K.sc(me);
+  const row=(r,i)=>{const s=K.sc(r);return`<div class="rkrow${r.id===gUid?' me':''}"><div class="rkn${i<3?' g'+(i+1):''}">${i+1}</div><div style="min-width:0"><div class="nm">${esc(r.nick)}${r.id===gUid?' (나)':''}</div></div><div class="sc">${esc(s[0])}<small>${esc(s[1])}</small></div>${rkAdmin&&r.id!==gUid?`<button class="rkX" data-id="${esc(r.id)}" style="margin-left:6px;font-size:12px;padding:4px 8px">${rkDel===r.id?'정말 빼기':'빼기'}</button>`:''}</div>`};
+  const shown=list.slice(0,rkMore?100:20);const meOut=pos>shown.length;
+  el.innerHTML=`<h2 style="display:flex;align-items:center">랭킹<button id="rkRe" style="margin-left:auto;font-size:13px;padding:6px 10px">새로고침</button></h2>
+    <div class="rkme">${avatar('나','#3b2712')}<div style="min-width:0"><b>${esc(st.nick)}</b><div style="font-size:13px;color:#e2cfa8">${esc(ms[0])} · ${esc(ms[1])}</div>${window.WEB?'<button id="rkOut" style="margin-top:6px;font-size:12px;padding:4px 8px">로그아웃</button>':''}</div>
+      <div class="big">${pos?pos+'위':'-'}<small>${list.length}명 중${dlt?` · <span class="${dlt>0?'up3':'dn3'}">이번 주 ${dlt>0?'▲'+dlt:'▼'+(-dlt)}</span>`:''}</small></div></div>
+    <div class="rktabs">${Object.entries(RKS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===rkTab}">${v.name}</button>`).join('')}</div>
+    ${rkErr?`<p class="err">${esc(rkErr)}</p>`:''}${rkLoad&&!rkRows?'<p class="sub">불러오는 중…</p>':''}
+    <div>${shown.map(row).join('')}${meOut?`<div class="sub" style="text-align:center;margin:6px 0">⋯</div>${row(list[pos-1],pos-1)}`:''}</div>
+    ${list.length>20?`<div class="ctrl" style="justify-content:center;margin-top:10px"><button id="rkMore">${rkMore?'접기':'더보기'}</button></div>`:''}
+    <p class="sub" style="margin-top:12px">힌트 켠 판은 빠지고, 30일 동안 기록이 없으면 목록에서 잠시 빠져요. 급수 랭킹은 급수 → 승포인트 → 승률 순이에요.</p>`;
+  el.querySelectorAll('.rktabs button').forEach(b=>b.onclick=()=>{rkTab=b.dataset.k;renderRank()});
+  el.querySelectorAll('.rkX').forEach(b=>b.onclick=async()=>{const id=b.dataset.id;if(rkDel!==id){rkDel=id;renderRank();return}rkDel='';try{await gDb.doc('rank/'+id).delete()}catch(e){rkErr='빼지 못했어요: 권한을 확인해 주세요.'}rkRows=null;rkFetch()});
+  if($('rkOut'))$('rkOut').onclick=()=>window.WEB.logout();
+  $('rkRe').onclick=()=>{rkRows=null;rkFetch()};if($('rkMore'))$('rkMore').onclick=()=>{rkMore=!rkMore;renderRank()}}
+
+// 켤 때 항상 대국 로비부터 (두던 대국이 있으면 그 대국으로)
+function toLobby(){if(st.mode!=='ai')setMode('ai');if(!gameOn())st.inLobby=true}
+// 처음 들어온 사람은 로비에서 바로 랭킹 닉네임 정하기
+async function nickGate(){if(!gDb||!gUid||st.nick)return;
+  try{const d=await gDb.doc('rank/'+gUid).get();const v=d.exists?d.data():null;if(v&&v.nick){st.nick=String(v.nick).slice(0,12);save();if(st.mode==='rank')renderRank();return}}catch(e){}
+  if(st.nick||gameOn())return;let pend='';
+  overlay(`<div class="card"><p>Jong's 장기에 오신 걸 환영해요</p><h3>닉네임 정하기</h3><p class="sub" style="color:#e2cfa8">랭킹에 이 닉네임만 보여요. 한 번 정하면 바꿀 수 없어요.</p>
+    ${window.WEB?'<input id="ngCode" maxlength="30" placeholder="초대 코드" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;padding:12px;font-size:17px;border-radius:10px;border:1px solid #b8894a;margin-top:10px;text-align:center">':''}
+    <input id="ngIn" maxlength="12" placeholder="닉네임 2~12자" style="display:block;width:100%;box-sizing:border-box;padding:12px;font-size:17px;border-radius:10px;border:1px solid #b8894a;margin-top:10px;text-align:center">
+    <p id="ngE" style="min-height:20px;color:#ffb3a0;font-size:14px"></p><button class="pri" id="ngOk">시작하기</button></div>`);
+  $('ngOk').onclick=async()=>{const v=$('ngIn').value.trim().replace(/\s+/g,' ');const E=$('ngE');if(v.length<2){E.textContent='2자 이상 입력해 주세요.';return}
+    if(pend!==v){$('ngOk').disabled=true;try{const q=await gDb.collection('rank').where('nick','==',v).get();if(q.docs.some(x=>x.id!==gUid)){E.textContent='이미 쓰는 닉네임이에요.';$('ngOk').disabled=false;return}}catch(e){}
+      $('ngOk').disabled=false;pend=v;E.textContent=`'${v}'(으)로 정할까요? 맞으면 한 번 더 눌러 주세요.`;$('ngOk').textContent='이 닉네임으로 확정';return}
+    if(window.WEB){$('ngOk').disabled=true;const code=$('ngCode').value.trim();let ok=false;
+      try{const m=await gDb.doc('members/'+gUid).get();ok=m.exists}catch(e){}
+      if(!ok){try{await gDb.doc('members/'+gUid).set({code,at:1});ok=true}catch(e){}}
+      $('ngOk').disabled=false;if(!ok){E.textContent='초대 코드가 맞지 않아요.';pend='';$('ngOk').textContent='시작하기';return}}
+    st.nick=v;rkLast='';save();rkQueue();overlay('');render()};
+  $('ngIn').oninput=()=>{if(pend){pend='';$('ngOk').textContent='시작하기';$('ngE').textContent=''}}}
+function setMode(m){if(m===st.mode)return;const keep=['cho','han','fen','moves','cur','flip','me'];
+  st.snap[st.mode]=Object.fromEntries(keep.map(k=>[k,st[k]]));
+  Object.assign(st,blank(),st.snap[m]||{});st.mode=m;if(m==='quiz')st.quiz=null;if(m==='solo'&&!st.snap.solo)Object.assign(st,blank());
+  sel=null;gameUiKey='';revKey='';save();syncSolo();render();if(brain)getRules(st.cur).then(()=>{render();pump()})}
+$('tabWatch').onclick=()=>{if(st.mode==='watch')return;if(st.snap.watch&&st.w)setMode('watch');else{setMode('ai');st.inLobby=true;save();render();$('lWatch').scrollIntoView({block:'start'})}};
+$('tabAi').onclick=()=>{if(st.mode==='ai'&&!gameOn()){st.inLobby=true;save();render();return}setMode('ai')};$('lStart').onclick=()=>matchStart();$('lHint').onchange=e=>{st.preHint=e.target.checked;save();render()};
+let resetArm=0;$('lReset').onclick=()=>{const b=$('lReset');if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='정말 18급으로 초기화할까요? 한 번 더 누르세요';setTimeout(()=>{b.textContent='급수 초기화'},4000);return}
+  resetArm=0;st.rank=0;st.wp=0;st.rkSince=Date.now();b.textContent='18급으로 초기화했어요';save();render();setTimeout(()=>{b.textContent='급수 초기화'},2500)};$('tabSolo').onclick=()=>setMode('solo');$('tabRank').onclick=()=>{setMode('rank');renderRank()};$('graph').onclick=e=>{const n=st.moves.length;if(!n||gameOn())return;const r=$('graph').getBoundingClientRect();st.cur=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n)));sel=null;save();render();pump()};$('tabQuiz').onclick=()=>{if(st.mode==='quiz'){toAcad();return}setMode('quiz');if(!st.quiz)setTimeout(()=>{const n=document.querySelector('.stg .nx');if(n&&n.dataset.s>9)n.scrollIntoView({block:'center'})},50)};
+
+// ---------------- 입력
+function canPlay(){if(!brain||aiThinking)return false;const n=st.moves.length;
+  if(st.mode==='ai'){if(!st.g||st.g.res)return false;return st.cur===n&&sideName(n)===st.me}
+  if(st.mode==='quiz'){const q=st.quiz;if(q&&RUNK.includes(q.kind))return !q.busy&&!q.solved&&n%2===0&&st.cur===n;if(q&&q.kind==='open')return !q.busy&&!q.solved&&st.cur===n&&sideName(n)===q.side;if(q&&q.kind)return false;return !!(q&&!q.done&&n===0)}
+  if(st.mode==='watch')return false;
+  return true}
+function onMoved(side){const g=st.g;if(st.mode==='ai'&&g&&g.clk){const c=g.clk[side];if(c.byo)c.t=TC[g.tc][1]}}
+async function doMove(m){const s=sideAt(st.cur);if(st.cur<st.moves.length)st.moves=st.moves.slice(0,st.cur);
+  const[f,t]=split(m);const cap=f!==t&&!!boardAt(st.cur)[t];
+  st.moves.push(m);st.cur=st.moves.length;sel=null;onMoved(s);
+  if(f!==t){const[x1,y1]=px(f),[x2,y2]=px(t);const sc=$('board').clientWidth/580||1;anim={to:t,i:st.cur,dx:(x1-x2)*sc,dy:(y1-y2)*sc}}
+  save();render();
+  const r=await getRules(st.cur);if(r.chk){snd('check');shout('장군!')}else snd(cap?'cap':'move');
+  if(st.mode==='ai')checkEnd();render();pump()}
+async function play(m){if(st.mode==='quiz'&&st.quiz&&RUNK.includes(st.quiz.kind))return stageMove(m);if(st.mode==='quiz'&&st.quiz&&st.quiz.kind==='open')return openMove(m);if(st.mode==='quiz'){st.quiz.done=true;st.quiz.scored=false}await doMove(m)}
+$('board').addEventListener('click',async e=>{if(!canPlay())return;const svg=$('board');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  let c=Math.round((p.x-M)/S),r=Math.round((p.y-M)/S);if(c<0||c>8||r<0||r>9)return;if(st.flip){c=8-c;r=9-r}const sq=FILES[c]+(10-r);
+  const i=st.cur;const b=boardAt(i);const rl=await getRules(i);if(isOver(i))return;const white=sideAt(i)==='w';const p0=b[sq];
+  if(sel&&rl.legal.has(sel+sq)&&sel!==sq){play(sel+sq);return}
+  if(p0&&(p0===p0.toUpperCase())===white){sel=sel===sq?null:sq}else sel=null;drawBoard()});
+$('bUndo').onclick=()=>{if(!st.moves.length)return;st.moves=st.moves.slice(0,st.moves.length-1);st.cur=st.moves.length;sel=null;save();render();getRules(st.cur).then(render);pump()};
+$('bPass').onclick=()=>{if(!canPlay()||isOver(st.cur))return;const b=boardAt(st.cur);const k=sideAt(st.cur)==='w'?'K':'k';const q=Object.keys(b).find(s=>b[s]===k);if(q)play(q+q)};
+const nav=d=>{const c=st.cur+d;if(c<0||c>st.moves.length)return;if(st.mode==='watch'&&st.w&&c<st.moves.length)st.w.play=false;st.cur=c;sel=null;save();render();getRules(st.cur).then(render);pump()};
+$('bPrev').onclick=()=>nav(-1);$('bNext').onclick=()=>nav(1);
+$('moves').addEventListener('click',e=>{const t=e.target.closest('.mv');if(!t||gameOn())return;st.cur=+t.dataset.k;if(st.mode==='watch'&&st.w&&st.cur<st.moves.length)st.w.play=false;sel=null;save();render();getRules(st.cur).then(render);pump()});
+$('bFlip').onclick=()=>{st.flip=!st.flip;save();render()};
+$('bHint').onclick=()=>{st.hint=!st.hint;save();render()};
+$('bSnd').onclick=()=>{st.snd=!st.snd;save();render();snd('move')};
+let resignArm=0;$('bResign').onclick=()=>{if(!gameOn())return;if(Date.now()-resignArm>3000){resignArm=Date.now();$('bResign').textContent='한 번 더 누르면 기권';setTimeout(()=>{$('bResign').textContent='기권'},3000);return}
+  $('bResign').textContent='기권';finish(st.me==='초'?'한':'초','기권')};
+$('sTime').onchange=e=>{st.time=+e.target.value;ana.clear();save();render();pump()};
+function syncSolo(){$('sCho').value=st.cho;$('sHan').value=st.han;$('sMe').value=st.me}
+$('sMe').onchange=e=>{st.me=e.target.value;revKey='';save();render()};
+function newSolo(moves){Object.assign(st,{cho:$('sCho').value,han:$('sHan').value,fen:null,moves:moves||[]});st.cur=st.moves.length;sel=null;save();render();if(brain)getRules(st.cur).then(()=>{render();pump()})}
+$('sCho').onchange=$('sHan').onchange=()=>{if(!st.moves.length)newSolo()};
+$('bNew').onclick=()=>newSolo();
+document.addEventListener('keydown',e=>{if(e.target.closest('textarea,select,input'))return;if(e.key==='ArrowLeft')$('bPrev').click();if(e.key==='ArrowRight')$('bNext').click()});
+$('bLoad').onclick=async()=>{$('kErr').textContent='';if(!rules){$('kErr').textContent='엔진을 불러오는 중이에요.';return}
+  const raw=$('kibo').value;const fm=raw.match(/FEN\s*[:：]\s*([^\n]+)/i);
+  const pick=(re)=>{const m=raw.match(re);if(!m)return null;const v=m[1].trim();return NAMES.find(n=>n.startsWith(v.slice(0,4))||n.includes(v))||null};
+  const cho=pick(/초\s*차림\s*[:：]\s*([^\n#]+)/),han=pick(/한\s*차림\s*[:：]\s*([^\n#]+)/);const me=(raw.match(/내\s*편\s*[:：]\s*(초|한)/)||[])[1];
+  if(cho)$('sCho').value=cho;if(han)$('sHan').value=han;if(me){$('sMe').value=me;st.me=me}
+  const toks=(raw.replace(/#.*$/gm,'').replace(/^.*FEN\s*[:：].*$/gim,'').replace(/^.*(차림|내\s*편|제목|날짜|상대|결과)\s*[:：].*$/gm,'').match(/한수\s*쉼|[0-9]{2}\s*[가-힣]*\s*[-~→]?\s*[0-9]{2}|[a-i](?:10|[1-9])[a-i](?:10|[1-9])/g)||[]).map(t=>t.replace(/\s/g,''));
+  if(!toks.length&&!fm){$('kErr').textContent='수순을 찾지 못했어요. 예) 79졸78 41병42';return}
+  const old={fen:st.fen,moves:st.moves,cur:st.cur,cho:st.cho,han:st.han};
+  st.fen=fm?fm[1].trim():null;st.cho=$('sCho').value;st.han=$('sHan').value;st.moves=[];
+  if(st.fen&&!/^([a-zA-Z0-9]+\/){9}[a-zA-Z0-9]+ [wb]/.test(st.fen)){$('kErr').textContent='FEN 형식이 맞지 않아요.';Object.assign(st,old);return}
+  for(let k=0;k<toks.length;k++){const b=boardAt(k);const t=toks[k];let m;
+    if(t.startsWith('한수')){const kk=sideAt(k)==='w'?'K':'k';const q=Object.keys(b).find(s=>b[s]===kk);m=q+q}
+    else if(/^[a-i]/.test(t))m=t;else{const d=t.match(/\d/g);m=korSq(d[0]+d[1])+korSq(d[2]+d[3])}
+    const r=await getRules(k);if(!r.legal.has(m)){$('kErr').textContent=`${k+1}번째 수 '${t}' (${sideName(k)} 차례)는 둘 수 없는 수예요. 상차림과 칸 번호를 확인해 주세요.`;Object.assign(st,old);render();return}
+    st.moves.push(m)}
+  st.cur=st.moves.length;revKey='';save();render();$('kErr').textContent=`${st.moves.length}수를 놓았어요. 아래 복기에 분석이 차례로 채워져요.`;getRules(st.cur).then(()=>{render();pump()})};
+$('bCopy').onclick=async()=>{const bb=parseFen(startFen());const ks=st.moves.map(m=>{const t=kor(bb,m);const[f,to]=split(m);if(f!==to){bb[to]=bb[f];delete bb[f]}return t});
+  const txt=(st.fen?`FEN: ${st.fen}\n`:'')+`초차림: ${st.cho.split(' ')[0]}\n한차림: ${st.han.split(' ')[0]}\n내편: ${st.me}\n\n수순:\n${ks.join(' ')}\n`;
+  $('kibo').value=txt;try{await navigator.clipboard.writeText(txt);$('kErr').textContent='복사했어요.'}catch(e){$('kErr').textContent='복사가 막혀 있어요. 위 칸에서 직접 복사해 주세요.'}};
+
+// ---------------- 시계
+let last=Date.now();
+setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;const g=st.g;
+  if(!(gameOn()&&g.clk&&brain))return;const n=st.moves.length;const side=sideAt(n);const c=g.clk[side];const t=TC[g.tc];
+  const before=Math.ceil(c.t);c.t-=dt;if(c.byo&&sideName(n)===st.me&&c.t<=10&&Math.ceil(c.t)!==before)snd('tick');if(c.t<=0){if(!c.byo){c.byo=true;c.t=t[1]}else{c.p--;if(c.p<=0){c.t=0;if(sideName(n)===st.me){finish(st.me==='초'?'한':'초','시간패');return}c.p=1}c.t=t[1]}}
+  drawBars();if(Math.random()<.05)save()},250);
+
+for(const id of['sCho','sHan'])$(id).innerHTML=NAMES.map(n=>`<option>${n}</option>`).join('');
+$('sTime').value=st.time;syncSolo();
+toLobby();
+render();
+(async()=>{try{rules=await makeEng();brain=await makeEng();slow=!!brain.asm;
+    await rules.call(['setoption name Hash value 1']);await brain.call(['setoption name UCI_Variant value janggikakao','setoption name Hash value 32','setoption name MultiPV value 3']);
+    if(slow)$('wSub').textContent='이 브라우저에서는 느린 엔진으로 돌아가요. 분석이 얕을 수 있어요.';
+    await getRules(st.cur);if(st.cur!==st.moves.length)await getRules(st.moves.length);render();pump()}
+  catch(e){$('stext').textContent='엔진을 불러오지 못했어요: '+e}})();
+}
+
+// 아이폰 뷰어에서 화면 아래로 잘려 안 보이는 높이를 재서 하단 바를 그만큼 올림
+
+
+</script>
+</body>
+</html>
