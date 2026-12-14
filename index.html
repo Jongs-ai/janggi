@@ -228,7 +228,7 @@ details summary{cursor:pointer;min-height:32px}
   <button role="tab" id="tabQuiz" aria-selected="false"><span class="ni">學</span>아카데미</button>
   <button role="tab" id="tabRank" aria-selected="false"><span class="ni">榜</span>랭킹</button>
 </nav>
-<script>window.BUILD='919a33fa';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
+<script>window.BUILD='c3a6c552';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
 <script src="fb.js?v=390fb095"></script>
 <script>
 {
@@ -349,8 +349,9 @@ const myTurnNow=()=>gameOn()&&sideName(st.moves.length)===st.me;
 function aiTurn(){return gameOn()&&st.cur===st.moves.length&&sideName(st.moves.length)!==st.me}
 async function pump(){if(busy||!brain)return;
   const n=st.moves.length;
-  if(aiTurn()&&!aiThinking){await getRules(n);if(n)await getRules(n-1);
+  if(aiTurn()&&!aiThinking){const rn=await getRules(n);if(n)await getRules(n-1);
     if(isOver(n)){checkEnd();return}
+    if(rn&&rn.checks&&!rn.checks.size){finish(st.me,'점수패 (10점 이하에서 장군할 수가 없음)');return}
     const g=st.g,lv=g.lv,gid=g.id;busy=true;aiThinking=true;render();const t0=Date.now();
     const L=await brain.call(['setoption name MultiPV value 1',`setoption name Skill Level value ${SKILL[lv]}`,posCmd(n),`go depth ${DEPTH[lv]} movetime ${lv<18?500:800+(lv-18)*250}`,'setoption name Skill Level value 20','setoption name MultiPV value 3']);
     busy=false;pump();
@@ -360,7 +361,7 @@ async function pump(){if(busy||!brain)return;
     if(!(st.g&&st.g.id===gid&&!st.g.res&&st.mode==='ai'&&st.moves.length===n)){render();return pump()}
     const info=parseInfo(L)[0];const bm=(L.find(l=>l.startsWith('bestmove'))||'').split(' ')[1];
     if(info&&lv>=6&&n>20&&(info.mate!=null&&info.mate<0||info.cp<-1500)){g.bad=(g.bad||0)+1;if(g.bad>=2){finish(st.me,'AI 기권');return}}else g.bad=0;
-    if(bm&&bm!=='(none)'){await doMove(bm)}else{render()}
+    if(bm&&bm!=='(none)'){await doMove(bm)}else{finish(st.me,'점수패 (10점 이하에서 장군할 수가 없음)');return}
     return pump()}
   const order=[st.cur,n];for(let i=n;i>=0;i--)order.push(i);
   if(st.mode==='quiz'&&st.quiz&&!st.quiz.done)order.splice(2);
@@ -394,7 +395,9 @@ function review(side){// side: '초'|'한'
 let actx=null;
 function tone(f,t0,d,type='sine',v=.2){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t0+d);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t0);o.stop(actx.currentTime+t0+d+.02)}
 function knock(v=.5){const n=actx.createBufferSource(),b=actx.createBuffer(1,actx.sampleRate*.08,actx.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,4);n.buffer=b;const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=1.2;const g=actx.createGain();g.gain.value=v;n.connect(f).connect(g).connect(actx.destination);n.start();tone(180,0,.09,'sine',.25)}
+function say(t){if(!st.snd)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function snd(kind){if(!st.snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  if(kind==='beep'){tone(1320,0,.13,'square',.13);return}
   if(kind==='move')knock(.55);else if(kind==='cap'){knock(.8);tone(120,0,.15,'triangle',.25)}
   else if(kind==='check'){knock(.7);tone(660,.05,.18,'square',.08);tone(880,.2,.25,'square',.08)}
   else if(kind==='start'){[523,659,784].forEach((f,k)=>tone(f,k*.12,.3,'triangle',.15))}
@@ -967,7 +970,7 @@ $('bCopy').onclick=async()=>{const bb=parseFen(startFen());const ks=st.moves.map
 let last=Date.now();
 setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;const g=st.g;
   if(!(gameOn()&&g.clk&&brain))return;const n=st.moves.length;const side=sideAt(n);const c=g.clk[side];const t=TC[g.tc];
-  const before=Math.ceil(c.t);c.t-=dt;if(c.byo&&sideName(n)===st.me&&c.t<=10&&Math.ceil(c.t)!==before)snd('tick');if(c.t<=0){if(!c.byo){c.byo=true;c.t=t[1]}else{c.p--;if(c.p<=0){c.t=0;if(sideName(n)===st.me){finish(st.me==='초'?'한':'초','시간패');return}c.p=1}c.t=t[1]}}
+  const mine=sideName(n)===st.me;const before=Math.ceil(c.t);c.t-=dt;if(c.byo&&mine&&c.t<=10&&Math.ceil(c.t)!==before)snd(c.p<=1?'beep':'tick');if(c.t<=0){if(!c.byo){c.byo=true;c.t=t[1]}else{c.p--;if(c.p<=0){c.t=0;finish(mine?(st.me==='초'?'한':'초'):st.me,'시간패');return}c.t=t[1]}if(mine&&c.p===1)say('마지막 초읽기입니다')}
   drawBars();if(Math.random()<.05)save()},250);
 
 for(const id of['sCho','sHan'])$(id).innerHTML=NAMES.map(n=>`<option>${n}</option>`).join('');
