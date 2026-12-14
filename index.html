@@ -872,6 +872,7 @@ function renderRank(){if(st.mode!=='rank')return;const el=$('pRank');
 function toLobby(){if(st.mode!=='ai')setMode('ai');if(!gameOn())st.inLobby=true}
 // 처음 들어온 사람은 로비에서 바로 랭킹 닉네임 정하기
 async function nickGate(){if(!gDb||!gUid||st.nick)return;
+  if(window.WEB){try{const wn=await window.WEB.nick();if(wn){const m=await gDb.doc('members/'+gUid).get();if(m.exists){st.nick=wn;rkLast='';save();rkQueue();render();return}}}catch(e){}}
   try{const d=await gDb.doc('rank/'+gUid).get();const v=d.exists?d.data():null;if(v&&v.nick){st.nick=String(v.nick).slice(0,12);save();if(st.mode==='rank')renderRank();return}}catch(e){}
   if(st.nick||gameOn())return;let pend='';
   overlay(`<div class="card"><p>Jong's 장기에 오신 걸 환영해요</p><h3>닉네임 정하기</h3><p class="sub" style="color:#e2cfa8">랭킹에 이 닉네임만 보여요. 한 번 정하면 바꿀 수 없어요.</p>
