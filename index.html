@@ -72,6 +72,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .stat{background:var(--soft);border-radius:8px;padding:8px 10px}.stat b{display:block;font-size:22px;line-height:1.2}.stat span{font-size:12px;color:var(--mute)}
 .daily{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#6a4518,#2a1a0b);color:#f6e7c8;margin:6px 0 14px;flex-wrap:wrap}
 .daily .fire{font-weight:900;font-size:18px;margin-left:auto}
+.live section:not(#boardSec) .panel:not(#pGame),.live .note{display:none!important}
 .rk #boardSec,.rk section .panel:not(#pRank),.rk .note{display:none!important}.rk #pRank{display:block!important}
 .rkme{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#4a3018,#2a1a0b);color:#f6e7c8;border:1px solid #b8894a;border-radius:14px;padding:14px}
 .rkme .big{font:900 28px/1 "Noto Serif KR",serif;color:#ffd76a;margin-left:auto;text-align:right;flex:none;white-space:nowrap}.rkme .av{flex:none}.rkme>div:nth-child(2){flex:1}.rkme .big small{display:block;font:600 12px "Noto Sans KR",sans-serif;color:#e2cfa8;margin-top:4px}
@@ -489,7 +490,7 @@ function render(){renderLobby();$('boardSec').style.display=st.mode==='quiz'&&!s
   else txt=`${i+1}수째 · <b>${side}</b> 차례${r&&r.chk?' · <b style="color:var(--bad)">장군!</b>':''}${must(i)?` · <b style="color:var(--warn)">${side} 10점 이하: 장군만 둘 수 있어요</b>`:''}${i<n?` · ${n}수 중 ${i}수까지 보는 중`:''}`;
   $('sdot').style.background=side==='초'?'var(--cho)':'var(--han)';$('stext').innerHTML=txt;
   if(gameOn()&&st.hint&&myTurnNow())g.hinted=true;
-  const hideLive=mode==='ai'&&gameOn()&&!st.hint;const quizHide=mode==='quiz'&&!(st.quiz&&st.quiz.done);
+  const hideLive=mode==='ai'&&gameOn()&&!st.hint;document.body.classList.toggle('live',!!hideLive);const quizHide=mode==='quiz'&&!(st.quiz&&st.quiz.done);
   $('pWin').hidden=hideLive||quizHide;$('pBest').hidden=hideLive||quizHide;$('pVerdict').hidden=hideLive||mode==='quiz';
   $('pMoves').hidden=mode==='quiz';$('pSolo').hidden=mode!=='solo';$('pGame').hidden=mode!=='ai';$('pQuiz').hidden=mode!=='quiz';$('pWatch').hidden=mode!=='watch';
   // 승률
