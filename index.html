@@ -228,7 +228,7 @@ details summary{cursor:pointer;min-height:32px}
   <button role="tab" id="tabQuiz" aria-selected="false"><span class="ni">學</span>아카데미</button>
   <button role="tab" id="tabRank" aria-selected="false"><span class="ni">榜</span>랭킹</button>
 </nav>
-<script>window.BUILD='35dff173';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
+<script>window.BUILD='26cf09ac';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
 <script src="fb.js?v=390fb095"></script>
 <script>
 {
@@ -272,7 +272,7 @@ function mergeSt(L,R){const newer=(R.savedAt||0)>=(L.savedAt||0)?R:L,o=Object.as
   o.games=[...gm.values()].sort((x,y)=>x.d-y.d).slice(-100);
   const pm=new Map();for(const q of[...(R.puz||[]),...(L.puz||[])])if(!pm.has(q.fen))pm.set(q.fen,q);o.puz=[...pm.values()];
   for(const k of['stg','stgE','openS']){const m=Object.assign({},R[k]||{});for(const[i,v]of Object.entries(L[k]||{}))m[i]=Math.max(m[i]||0,v);o[k]=m}
-  const b=Object.assign({},R.best||{});for(const[i,v]of Object.entries(L.best||{}))b[i]=Math.max(b[i]||0,v);o.best=b;
+  const b=Object.assign({},R.best||{});for(const[i,v]of Object.entries(L.best||{}))b[i]=Math.max(b[i]||0,v);o.best=b;o.recSince=Math.max(L.recSince||0,R.recSince||0);
   const dL=L.daily||{},dR=R.daily||{};o.daily=(dL.last||'')>(dR.last||'')?Object.assign({},dL):Object.assign({},dR);o.daily.best=Math.max(dL.best||0,dR.best||0);
   o.savedAt=Math.max(L.savedAt||0,R.savedAt||0,1);return o}
 (async()=>{try{if(!window.claude||!window.claude.use){noDb=true;return}const db=await window.claude.use('db');const user=await window.claude.use('user');if(!db||!user){noDb=true;return}
@@ -469,7 +469,7 @@ function drawBars(){const top=$('pTop'),bot=$('pBot');
 let watchMore=false;
 function renderLobby(){const lob=st.mode==='ai'&&(st.inLobby!==false||!st.g)&&!gameOn();
   $('lobby').hidden=!lob;$('game').hidden=lob;$('mebar').hidden=!lob;if(!lob)return;
-  const cur=st.games.filter(x=>x.d>=(st.rkSince||0)&&x.rank===st.rank&&!x.hint),w=cur.filter(x=>x.win).length;const all=st.games.filter(x=>!x.hint),aw=all.filter(x=>x.win).length;const need=NEED(st.rank);
+  const cur=st.games.filter(x=>x.d>=(st.rkSince||0)&&x.rank===st.rank&&!x.hint),w=cur.filter(x=>x.win).length;const all=st.games.filter(x=>!x.hint&&x.d>=(st.recSince||0)),aw=all.filter(x=>x.win).length;const need=NEED(st.rank);
   
   $('mebar').innerHTML=`${avatar('나','#3b2712')}<div><b>${LVN(st.rank)} 나</b><div class="sub" style="margin:0">현급수 ${w}승 ${cur.length-w}패 · 총 ${aw}승 ${all.length-aw}패 · 승포인트 <b>${st.wp}/${need}</b> ${'●'.repeat(Math.max(0,st.wp))}${'○'.repeat(Math.max(0,need-Math.max(0,st.wp)))}</div></div>`;
   $('lWatch').innerHTML=WATCH.slice(0,watchMore?WATCH.length:4).map((w,k)=>`<button class="item" data-w="${k}"><span><span style="color:var(--cho)">楚</span> 9단 ${esc(w.a)} <span class="sub">${w.cho.split(' ')[0]}</span><br><span style="color:var(--han)">漢</span> 9단 ${esc(w.b)} <span class="sub">${w.han.split(' ')[0]}</span></span><span class="sub">관전 ▸</span></button>`).join('');
@@ -829,7 +829,7 @@ function nextQuiz(){const P=st.puz;if(!P.length)return;const prev=st.quiz?st.qui
 
 // ---------------- 랭킹 (공용 db: rank/<내 id> 문서에 요약 한 줄)
 let rkTab='rank',rkRows=null,rkErr='',rkLoad=false,rkT=null,rkLast='',rkMore=false,rkEdit=false;
-function myRk(){const all=st.games.filter(x=>!x.hint),w=all.filter(x=>x.win).length;const S=st.stg||{},B=st.best||{},D=st.daily||{};
+function myRk(){const all=st.games.filter(x=>!x.hint&&x.d>=(st.recSince||0)),w=all.filter(x=>x.win).length;const S=st.stg||{},B=st.best||{},D=st.daily||{};
   return{nick:String(st.nick||'').slice(0,12),rank:st.rank||0,wp:st.wp||0,w,l:all.length-w,stg:Object.keys(S).length,stars:Object.values(S).reduce((a,b)=>a+(+b||0),0),stgE:Object.keys(st.stgE||{}).length,read:B.read||0,ev:B.eval||0,streak:streakNow(),dbest:D.best||0,day:D.last||''}}
 let rkLastT=0,rkFail=0,rkAdmin=false,rkDel='';
 // 랭킹 줄 저장: 최소 16초 간격, 실패하면(규칙상 아직 이르면) 잠시 뒤 다시
@@ -906,8 +906,8 @@ function setMode(m){if(m===st.mode)return;const keep=['cho','han','fen','moves',
   sel=null;gameUiKey='';revKey='';save();syncSolo();render();if(brain)getRules(st.cur).then(()=>{render();pump()})}
 $('tabWatch').onclick=()=>{if(st.mode==='watch')return;if(st.snap.watch&&st.w)setMode('watch');else{setMode('ai');st.inLobby=true;save();render();$('lWatch').scrollIntoView({block:'start'})}};
 $('tabAi').onclick=()=>{if(st.mode==='ai'&&!gameOn()){st.inLobby=true;save();render();return}setMode('ai')};$('lStart').onclick=()=>{st.preHint=false;save();matchStart()};$('lPrac').onclick=()=>{st.preHint=true;save();matchStart()};
-let resetArm=0;$('lReset').onclick=()=>{const b=$('lReset');if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='정말 18급으로 초기화할까요? 한 번 더 누르세요';setTimeout(()=>{b.textContent='급수 초기화'},4000);return}
-  resetArm=0;st.rank=0;st.wp=0;st.rkSince=Date.now();b.textContent='18급으로 초기화했어요';save();render();setTimeout(()=>{b.textContent='급수 초기화'},2500)};$('tabSolo').onclick=()=>{solV='list';setMode('solo');render();$('app').scrollTo(0,0)};$('bStudy').onclick=()=>{solV='board';render();$('app').scrollTo(0,0)};$('bBackList').onclick=()=>{solV='list';render();$('app').scrollTo(0,0)};$('tabRank').onclick=()=>{setMode('rank');renderRank()};$('graph').onclick=e=>{const n=st.moves.length;if(!n||gameOn())return;const r=$('graph').getBoundingClientRect();st.cur=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n)));sel=null;save();render();pump()};$('tabQuiz').onclick=()=>{if(st.mode==='quiz'){toAcad();return}setMode('quiz');if(!st.quiz)setTimeout(()=>{const n=document.querySelector('.stg .nx');if(n&&n.dataset.s>9)n.scrollIntoView({block:'center'})},50)};
+let resetArm=0;$('lReset').onclick=()=>{const b=$('lReset');if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='급수·전적을 처음부터 다시 할까요? 한 번 더 누르세요';setTimeout(()=>{b.textContent='급수 초기화'},4000);return}
+  resetArm=0;st.rank=0;st.wp=0;st.rkSince=st.recSince=Date.now();b.textContent='18급으로 초기화했어요';save();render();setTimeout(()=>{b.textContent='급수 초기화'},2500)};$('tabSolo').onclick=()=>{solV='list';setMode('solo');render();$('app').scrollTo(0,0)};$('bStudy').onclick=()=>{solV='board';render();$('app').scrollTo(0,0)};$('bBackList').onclick=()=>{solV='list';render();$('app').scrollTo(0,0)};$('tabRank').onclick=()=>{setMode('rank');renderRank()};$('graph').onclick=e=>{const n=st.moves.length;if(!n||gameOn())return;const r=$('graph').getBoundingClientRect();st.cur=Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n)));sel=null;save();render();pump()};$('tabQuiz').onclick=()=>{if(st.mode==='quiz'){toAcad();return}setMode('quiz');if(!st.quiz)setTimeout(()=>{const n=document.querySelector('.stg .nx');if(n&&n.dataset.s>9)n.scrollIntoView({block:'center'})},50)};
 
 // ---------------- 입력
 function canPlay(){if(!brain||aiThinking)return false;const n=st.moves.length;
