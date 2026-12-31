@@ -245,7 +245,7 @@ details summary{cursor:pointer;min-height:32px}
   <button role="tab" id="tabQuiz" aria-selected="false"><span class="ni">學</span>아카데미</button>
   <button role="tab" id="tabRank" aria-selected="false"><span class="ni">榜</span>랭킹</button>
 </nav>
-<script>window.BUILD='6c3d7916';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
+<script>window.BUILD='4e66f113';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
 <script src="cap.js?v=e166846f"></script>
 <script src="fb.js?v=390fb095"></script>
 <script>
@@ -440,9 +440,7 @@ const avatar=(name,c,cls='av')=>`<span class="${cls}" style="background:${c}">${
 // ---------------- 그리기
 const px=sq=>{let c=FILES.indexOf(sq[0]),r=10-(+sq.slice(1));if(st.flip){c=8-c;r=9-r}return[M+c*S,M+r*S]};
 let sel=null,anim=null;
-function showHints(){if(st.mode==='quiz')return !!(st.quiz&&st.quiz.done);return st.hint&&!capOpp()}
-// 캡처 장면을 이어 둘 때 힌트는 내 차례에만
-function capOpp(){return sideName(st.cur)!==st.me&&capCur()>=0}
+function showHints(){if(st.mode==='quiz')return !!(st.quiz&&st.quiz.done);return st.hint}
 function drawBoard(){const svg=$('board');const i=st.cur;const b=boardAt(i);const r=rulesCache.get(key(i));const a=ana.get(key(i));
   let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f4fd1"/></marker>
   <linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--wood)"/><stop offset="1" style="stop-color:var(--wood2)"/></linearGradient>
@@ -541,7 +539,7 @@ function render(){renderLobby();$('boardSec').style.display=st.mode==='quiz'&&!s
     const c0=a.cands[0];$('wSub').textContent=c0?(c0.mate!=null?`${c0.mate>0?side:(side==='초'?'한':'초')} 외통까지 ${2*Math.abs(c0.mate)-1}수 · 깊이 ${c0.depth}`:`점수 ${(c0.cp/100*(side==='초'?1:-1)).toFixed(1)} (초 기준, 1.0 ≈ 졸 하나) · 깊이 ${c0.depth}`):(a.doomed?`${side}는 장군할 수 있는 수가 없어 다음 수에 점수패예요.`:'판이 끝났어요.')}
   $('pts').textContent=`점수 · 초 ${total(b,true)}점 · 한 ${total(b,false)}점 (덤 1.5 포함)${i>=180&&i<200?` · 200수까지 ${200-i}수`:''}`;
   // 최고의 수
-  if(!showHints())$('cands').innerHTML=`<div class="sub">${st.hint?'상대 차례예요. 힌트는 내 차례에만 나와요.':'힌트가 꺼져 있어요.'}</div>`;
+  if(!showHints())$('cands').innerHTML='<div class="sub">힌트가 꺼져 있어요.</div>';
   else if(!a)$('cands').innerHTML='<div class="sub">분석 중…</div>';
   else if(!a.cands.length)$('cands').innerHTML=`<div class="sub">${a.doomed?'장군할 수 있는 수가 없어서 어떤 수를 둬도 점수패예요.':'둘 수 있는 수가 없어요.'}</div>`;
   else $('cands').innerHTML=a.cands.map((c,k)=>`<div class="cand${k?'':' top'}"><span><b>${kor(b,c.pv[0])}</b> <span class="sub">${c.pv.length>1?'→ '+pvText(b,c.pv,4,1):''}</span></span><b>${winOf(c).toFixed(0)}%</b></div>`).join('');
