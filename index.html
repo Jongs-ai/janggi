@@ -149,7 +149,8 @@ details summary{cursor:pointer;min-height:32px}
   <div class="hero"><p class="sub" style="color:#e2cfa8;margin:0">급수전</p><p class="htitle">오늘도 한 판</p>
     <p style="color:#e2cfa8;margin:6px 0 16px">5분 + 30초 초읽기 3회 · 내 급수 ±1 상대와 매칭</p>
     <button class="gmain" id="lStart"><span class="gic">將</span><span class="gtx"><b>실전 대국 신청</b><small>급수·전적·승포인트에 반영돼요</small></span><span class="garr">›</span></button>
-    <button class="gsub" id="lPrac"><span class="gic">💡</span><span class="gtx"><b>연습 대국 · 힌트(AI)</b><small>AI가 최고의 수를 알려줘요 · 기록 안 됨</small></span><span class="garr">›</span></button></div>
+    <button class="gsub" id="lPrac"><span class="gic">💡</span><span class="gtx"><b>연습 대국 · 힌트(AI)</b><small>AI가 최고의 수를 알려줘요 · 기록 안 됨</small></span><span class="garr">›</span></button>
+    <button class="gsub" id="lHum"><span class="gic">人</span><span class="gtx"><b>연습 대국 · 사람 기보 상대</b><small>사람 기보로 배운 상대 · 힌트 · 기록 안 됨</small></span><span class="garr">›</span></button></div>
   <div class="lob"><h2>관심 대국 · 9단 대 9단</h2><div class="list" id="lWatch"></div>
   <p class="sub" style="margin-top:14px">승포인트: 이기면 +1, 지면 -1. 10급까지는 3점, 1단까지는 5점, 그 위는 7점을 모으면 승급, -3이면 강등. 상대가 한 급 위면 내가 초(선), 같은 급이면 무작위, 아래면 내가 한. 포진은 한이 먼저 고르고 초가 보고 골라요. 힌트를 켠 판은 점수에 안 들어가요. 급수가 바뀌면 승포인트와 현급수 전적은 0부터 다시 시작하고, 총 전적은 계속 쌓여요.</p>
   <div class="ctrl" style="margin-top:10px"><button id="lReset" class="danger">급수 초기화</button></div>
@@ -245,7 +246,7 @@ details summary{cursor:pointer;min-height:32px}
   <button role="tab" id="tabQuiz" aria-selected="false"><span class="ni">學</span>아카데미</button>
   <button role="tab" id="tabRank" aria-selected="false"><span class="ni">榜</span>랭킹</button>
 </nav>
-<script>window.BUILD='4e66f113';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
+<script>window.BUILD='9d418126';window.FB_CONFIG={"apiKey": "AIzaSyDKR4aWwdSpKQiprC5oz_ZK-j6d2K4bNI4", "authDomain": "jong-janggi.firebaseapp.com", "projectId": "jong-janggi", "storageBucket": "jong-janggi.firebasestorage.app", "messagingSenderId": "857949712758", "appId": "1:857949712758:web:51378e04c85857e9950a57"}</script>
 <script src="cap.js?v=e166846f"></script>
 <script src="fb.js?v=390fb095"></script>
 <script>
@@ -304,7 +305,7 @@ function mergeSt(L,R){const newer=(R.savedAt||0)>=(L.savedAt||0)?R:L,o=Object.as
       const fresh=!st.savedAt&&!(st.games||[]).length;const m=mergeSt(st,R);if(preFin){m.rank=st.rank;m.wp=st.wp;m.rkSince=st.rkSince}if(!fresh)Object.assign(m,keepUi);
       for(const k of Object.keys(st))if(!(k in m))delete st[k];Object.assign(st,m);changed=true;try{localStorage.setItem('janggi-board2',JSON.stringify(st))}catch(e){}
       rulesCache.clear&&rulesCache.clear();sel=null;mineKey='';gameUiKey='';render();if(st.moves.length||st.fen)getRules(st.cur).then(()=>{render();pump()})}}
-  rready=true;if(!st.savedAt)st.savedAt=Date.now();rDirty=true;pushRemote();if(changed){toLobby();render()}if(window.WEB)window.WEB.isAdmin().then(v=>{rkAdmin=v;if(v)render()});nickGate()}catch(e){console.warn('db',e);noDb=true}})();
+  rready=true;if(!st.savedAt)st.savedAt=Date.now();rDirty=true;pushRemote();if(changed){toLobby();render()}if(window.WEB)window.WEB.isAdmin().then(async v=>{rkAdmin=v;if(!v)await humLoad();if(v||hum)render()});nickGate()}catch(e){console.warn('db',e);noDb=true}})();
 // 만약을 위한 기기 백업(최근 상태 보관용, 덮어쓰기 전 항상 대국 수 비교)
 setInterval(()=>{try{const b=JSON.parse(localStorage.getItem('janggi-bak')||'null');if(!b||(st.games||[]).length>=(b.games||[]).length)localStorage.setItem('janggi-bak',JSON.stringify(st))}catch(e){}},60000);
 
@@ -361,6 +362,43 @@ function parseInfo(L){const by={};let best=null;for(const l of L){if(l.startsWit
   const s=l.match(/score (cp|mate) (-?\d+)/);if(!s)continue;const d=+(l.match(/ depth (\d+)/)||[0,0])[1];
   by[k]={cp:s[1]==='cp'?+s[2]:(+s[2]>0?10000:-10000),mate:s[1]==='mate'?+s[2]:null,pv:l.split(' pv ')[1].trim().split(/\s+/),depth:d}}
   if(best==='(none)'||!best)return [];return Object.keys(by).sort((a,b)=>a-b).map(k=>by[k])}
+// ---------------- 사람 기보 상대: 사람이 다음에 둘 수의 확률(hum)과 읽기에서 본 손해를 더해 고름
+let hum=null;
+const HT='rcnbapk',HM=90;
+function humParse(j){const o=JSON.parse(j);if(!o||o.v!==1||!Array.isArray(o.t)||typeof o.w!=='string')throw new Error('bad');const raw=atob(o.w),q=new Int8Array(raw.length);for(let i=0;i<q.length;i++)q[i]=raw.charCodeAt(i);
+  let p=0;const t=o.t.map(([n,s])=>{const f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=q[p++]*s;return f});if(p!==q.length)throw new Error('bad');return{C:o.C,R:o.R,K:o.K,e:o.e,n:o.n,t}}
+async function humLoad(){if(hum)return hum;let j=null;try{j=localStorage.getItem('janggi-hum')}catch(e){}
+  if(!j&&gDb&&gUid){for(const p of['app/hum','data/users/'+gUid+'/hum'])if(!j)try{const d=await gDb.doc(p).get();if(d.exists)j=d.data().json}catch(e){}
+    if(j)try{localStorage.setItem('janggi-hum',j)}catch(e){}}
+  if(j)try{hum=humParse(j)}catch(e){try{localStorage.removeItem('janggi-hum')}catch(x){}}return hum}
+async function humSave(j){hum=humParse(j);try{localStorage.setItem('janggi-hum',j)}catch(e){}if(gDb&&gUid){const d={json:j,savedAt:Date.now()};try{await gDb.doc('app/hum').set(d)}catch(e){await gDb.doc('data/users/'+gUid+'/hum').set(d)}}}
+function humConv(x,I,w,b,O){const y=new Float32Array(HM*O);for(let r=0;r<10;r++)for(let c=0;c<9;c++){const o=(r*9+c)*O;for(let k=0;k<O;k++)y[o+k]=b[k];
+  for(let dr=0;dr<3;dr++){const rr=r+dr-1;if(rr<0||rr>9)continue;for(let dc=0;dc<3;dc++){const cc=c+dc-1;if(cc<0||cc>8)continue;const xi=(rr*9+cc)*I;let wi=(dr*3+dc)*I*O;for(let i=0;i<I;i++,wi+=O){const v=x[xi+i];if(v)for(let k=0;k<O;k++)y[o+k]+=v*w[wi+k]}}}}return y}
+// 둘 차례 쪽을 아래로 놓고 각 수의 로그 확률을 냄
+function humProb(b,w,ms,last,ply){const{C,R,K,t}=hum;const sq=s=>{const y=+s.slice(1)-1;return(w?y:9-y)*9+FILES.indexOf(s[0])};const x=new Float32Array(HM*20);
+  for(const s in b){const p=b[s];x[sq(s)*20+HT.indexOf(p.toLowerCase())+((p===p.toUpperCase())===w?0:7)]=1}
+  [1,2].forEach((k,j)=>{const m=last[last.length-k];if(m)split(m).forEach((s,i)=>x[sq(s)*20+14+j*2+i]=1)});
+  for(let i=0;i<HM;i++){x[i*20+18]=Math.min(ply,100)/50;x[i*20+19]=1}
+  let k=0;const relu=v=>{for(let i=0;i<v.length;i++)if(v[i]<0)v[i]=0;return v};let h=relu(humConv(x,20,t[k++],t[k++],C));const M=t[t.length-1];
+  for(let r=0;r<R;r++){const y=humConv(relu(humConv(h,C,t[k++],t[k++],C)),C,t[k++],t[k++],C);
+    if(r===(R>>1)){const a=new Float32Array(C);for(let i=0;i<h.length;i++)a[i%C]+=h[i]/HM;const z=new Float32Array(C);for(let i=0;i<C;i++)for(let j=0;j<C;j++)z[j]+=a[i]*M[i*C+j];for(let i=0;i<y.length;i++)y[i]+=z[i%C]}
+    for(let i=0;i<h.length;i++)h[i]=Math.max(0,h[i]+y[i])}
+  const O=2*K+2,hw=t[k++],hb=t[k++],o=new Float32Array(HM*O);for(let s=0;s<HM;s++)for(let j=0;j<O;j++){let v=hb[j];for(let i=0;i<C;i++)v+=h[s*C+i]*hw[i*O+j];o[s*O+j]=v}const u=ms.map(m=>{const[f,g]=split(m);if(f===g)return -9;const a=sq(f)*O,c=sq(g)*O;let v=0;for(let i=0;i<K;i++)v+=o[a+i]*o[c+K+i];return v/Math.sqrt(K)+o[a+2*K]+o[c+2*K+1]});
+  const t0=Math.max(...u),z=Math.log(u.reduce((a,v)=>a+Math.exp(v-t0),0));return u.map(v=>v-t0-z)}
+function humScan(L,by={}){for(const l of L){const m=l.match(/^info depth (\d+) .*?multipv \d+ score (cp|mate) (-?\d+).*? pv (\S+)/);if(m)(by[m[4]]=by[m[4]]||{})[m[1]]=m[2]==='cp'?+m[3]:(+m[3]>0?1e4-+m[3]:-1e4-+m[3])}return by}
+const humAt=(o,d)=>{for(let k=d;k>0;k--)if(k in o)return o[k];return Math.min(...Object.values(o))};
+// lv 0(18급)~26(9단): 낮을수록 손해를 덜 알아보고, 높을수록 큰 실수를 거르고 고르기가 또렷해짐
+const HG=lv=>Math.min(.35*Math.pow(1.1,lv),.64+lv*.06),HS=lv=>.85+lv*.018,HCAP=lv=>lv>=18?24-(lv-18)*1.75:lv>=8?70-(lv-8)*4.5:101;
+function humUtil(by,b,w,last,ply,lv){const ms=Object.keys(by),ds=[1,3,5,lv>=18?99:7],W=cp=>100/(1+Math.exp(-.0055*cp)),S=cp=>100/(1+Math.exp(-.0012*cp));
+  const g=HG(lv),v=ds.map(d=>ms.map(m=>W(humAt(by[m],d)))),sv=ms.map(m=>S(humAt(by[m],ds[3]))),mx=v.map(a=>Math.max(...a)),sm=Math.max(...sv),lp=humProb(b,w,ms,last,ply),cap=HCAP(lv);
+  return{ms,u:ms.map((m,j)=>{if(mx[3]-v[3][j]>cap)return -1e9;let x=0;ds.forEach((d,i)=>x+=hum.e[i]*(i?g:Math.max(g,.75))*(mx[i]-v[i][j])/10);return HS(lv)*(x+hum.e[4]*g*(sm-sv[j])/10+hum.n*lp[j])})}}
+function humChoose(...a){const{ms,u}=humUtil(...a);if(!ms.length)return null;const t=Math.max(...u),e=u.map(x=>Math.exp(x-t)),z=e.reduce((p,c)=>p+c,0),p=e.map(x=>x/z);let r=Math.random(),k=0;while(k<p.length-1&&(r-=p[k])>0)k++;
+  return{m:ms[k],ent:-p.reduce((q,x)=>q+(x>0?x*Math.log(x):0),0)}}
+async function humMove(n,lv,rn){let L=await brain.call(['setoption name Clear Hash','setoption name MultiPV value 100',posCmd(n),'go depth 7 movetime 1500','setoption name MultiPV value 3']);let by=humScan(L);
+  if(lv>=18){const L2=await brain.call(['setoption name MultiPV value 12',posCmd(n),`go depth ${10+Math.floor((lv-18)/2)} movetime 1500`,'setoption name MultiPV value 3']);const top=humScan(L2);if(Object.keys(top).length){L=L2;for(const m in top)top[m]=Object.assign({},by[m],top[m]);by=top}}
+  if(rn&&rn.checks)for(const m in by)if(!rn.checks.has(m))delete by[m];
+  const c=humChoose(by,boardAt(n),sideAt(n)==='w',st.moves.slice(Math.max(0,n-2),n),n,lv);
+  return{L,m:c&&c.m,think:n<8?rnd(700,2200):!c?1000:Math.min(9000,rnd(900,2200)+c.ent*rnd(700,2200))}}
 let busy=false,aiThinking=false;
 const gameOn=()=>st.mode==='ai'&&st.g&&!st.g.res;
 const myTurnNow=()=>gameOn()&&sideName(st.moves.length)===st.me;
@@ -371,13 +409,13 @@ async function pump(){if(busy||!brain)return;
     if(isOver(n)){checkEnd();return}
     if(rn&&rn.checks&&!rn.checks.size){finish(st.me,'점수패 (10점 이하에서 장군할 수가 없음)');return}
     const g=st.g,lv=g.lv,gid=g.id;busy=true;aiThinking=true;render();const t0=Date.now();
-    const L=await brain.call(['setoption name MultiPV value 1',`setoption name Skill Level value ${SKILL[lv]}`,posCmd(n),`go depth ${DEPTH[lv]} movetime ${lv<18?500:800+(lv-18)*250}`,'setoption name Skill Level value 20','setoption name MultiPV value 3']);
+    const H=g.hum&&await humLoad()?await humMove(n,lv,rn):null;const L=H?H.L:await brain.call(['setoption name MultiPV value 1',`setoption name Skill Level value ${SKILL[lv]}`,posCmd(n),`go depth ${DEPTH[lv]} movetime ${lv<18?500:800+(lv-18)*250}`,'setoption name Skill Level value 20','setoption name MultiPV value 3']);
     busy=false;pump();
-    let think=n<8?rnd(700,2000):rnd(1500,5500);const c=g.clk&&g.clk[sideAt(n)];if(c&&c.byo)think=Math.min(think,c.t*1000*0.5);
+    let think=H?H.think:n<8?rnd(700,2000):rnd(1500,5500);const c=g.clk&&g.clk[sideAt(n)];if(c&&c.byo)think=Math.min(think,c.t*1000*0.5);
     const left=think-(Date.now()-t0);if(left>0)await sleep(left);
     aiThinking=false;
     if(!(st.g&&st.g.id===gid&&!st.g.res&&st.mode==='ai'&&st.moves.length===n)){render();return pump()}
-    const info=parseInfo(L)[0];const bm=(L.find(l=>l.startsWith('bestmove'))||'').split(' ')[1];
+    const info=parseInfo(L)[0];const bm=H&&H.m||(L.find(l=>l.startsWith('bestmove'))||'').split(' ')[1];
     if(info&&lv>=6&&n>20&&(info.mate!=null&&info.mate<0||info.cp<-1500)){g.bad=(g.bad||0)+1;if(g.bad>=2){finish(st.me,'AI 기권');return}}else g.bad=0;
     if(bm&&bm!=='(none)'){await doMove(bm)}else{finish(st.me,'점수패 (10점 이하에서 장군할 수가 없음)');return}
     return pump()}
@@ -488,7 +526,7 @@ function drawBars(){const top=$('pTop'),bot=$('pBot');
 let watchMore=false,admShown=-1;
 function renderLobby(){const lob=st.mode==='ai'&&(st.inLobby!==false||!st.g)&&!gameOn();
   $('lobby').hidden=!lob;$('game').hidden=lob;$('mebar').hidden=!lob;if(!lob)return;
-  $('lAdm').hidden=!rkAdmin;if(admShown!==st.rank){admShown=st.rank;$('admSel').value=st.rank}
+  $('lAdm').hidden=!rkAdmin;$('lHum').hidden=!(rkAdmin||hum);if(admShown!==st.rank){admShown=st.rank;$('admSel').value=st.rank}
   const cur=st.games.filter(x=>x.d>=(st.rkSince||0)&&x.rank===st.rank&&!x.hint),w=cur.filter(x=>x.win).length;const all=st.games.filter(x=>!x.hint&&x.d>=(st.recSince||0)),aw=all.filter(x=>x.win).length;const need=NEED(st.rank);
   
   $('mebar').innerHTML=`${avatar('나','#3b2712')}<div><b>${LVN(st.rank)} 나</b><div class="sub" style="margin:0">현급수 ${w}승 ${cur.length-w}패 · 총 ${aw}승 ${all.length-aw}패 · 승포인트 <b>${st.wp}/${need}</b> ${'●'.repeat(Math.max(0,st.wp))}${'○'.repeat(Math.max(0,need-Math.max(0,st.wp)))}</div></div>`;
@@ -584,8 +622,12 @@ function renderGame(){if(st.mode!=='ai')return;const g=st.g;const el=$('pGame');
     $('gLobby').onclick=()=>{st.inLobby=true;save();render();$('app').scrollTo(0,0)};$('gAgain').onclick=()=>matchStart();return}
   k='live|'+g.id+'|'+(g.hinted?1:0);if(k===gameUiKey)return;gameUiKey=k;
   const o=g.opp||{name:'AI',c:'#555',w:0,l:0};
-  el.innerHTML=`<h2>대국 중</h2><div class="rank">${avatar(o.name,o.c)}<div><b>${esc(o.name)}</b> · ${LVN(g.lv)} <span class="chip">AI</span><div class="sub">전적 ${o.w}승 ${o.l}패 · 나는 ${st.me} · ${TCN[g.tc]}</div></div></div><p class="sub">${g.hinted?'힌트를 켠 판이라 이겨도 승급은 되지 않아요 (연습승으로 기록).':'힌트 없이 이기면 승급해요.'}</p>`}
+  el.innerHTML=`<h2>대국 중</h2><div class="rank">${avatar(o.name,o.c)}<div><b>${esc(o.name)}</b> · ${LVN(g.lv)} <span class="chip">${g.hum?'사람 기보 AI':'AI'}</span><div class="sub">전적 ${o.w}승 ${o.l}패 · 나는 ${st.me} · ${TCN[g.tc]}</div></div></div><p class="sub">${g.hinted?'힌트를 켠 판이라 이겨도 승급은 되지 않아요 (연습승으로 기록).':'힌트 없이 이기면 승급해요.'}</p>`}
 let matching=0;
+async function humGo(){let ok=null;try{ok=await humLoad()}catch(e){console.warn('hum',e)}if(ok){st.preHint=true;st.preHum=true;save();return matchStart()}
+  overlay(`<div class="card"><p>처음 한 번만 준비해요</p><h3 style="font-size:19px">학습 파일 넣기</h3><p class="sub" style="color:#e2cfa8">구글 드라이브의 <b>장기 › 사람 기보</b> 폴더에 있는 <b>사람기보_학습.json</b>을 골라 주세요. 한 번만 넣으면 다른 기기와 가입한 친구들도 바로 쓸 수 있어요.</p><input type="file" id="hFile" accept=".json,application/json" style="max-width:100%;margin:12px 0;color:inherit"><p class="sub" id="hMsg" style="color:#ffb3a0"></p><button id="hNo">닫기</button></div>`);
+  $('hNo').onclick=()=>overlay('');$('hFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('hMsg').textContent='넣는 중…';let j;try{j=await f.text();humParse(j)}catch(x){$('hMsg').textContent='이 파일이 아니에요. 사람기보_학습.json을 골라 주세요.';return}
+    try{await humSave(j)}catch(x){console.warn('hum',x);$('hMsg').textContent='이 기기에는 넣었지만 계정에 저장하지 못했어요. 다른 기기에서는 다시 넣어야 해요.';await sleep(2500)}overlay('');humGo()}}
 async function matchStart(){const o={tc:'5'};const id=++matching;
   overlay(`<div class="card"><p>대국 상대를 찾고 있어요</p><div class="spin"></div><h3 id="mSec">0초</h3><p class="sub" style="color:#e2cfa8">${LVN(st.rank)} · ${TCN[o.tc]} · 대기 중 ${Math.floor(rnd(30,250))}명</p><button id="mCancel">취소</button></div>`);
   $('mCancel').onclick=()=>{matching++;overlay('')};
@@ -593,7 +635,7 @@ async function matchStart(){const o={tc:'5'};const id=++matching;
   const lv=Math.max(0,Math.min(26,st.rank+Math.floor(Math.random()*3)-1));
   const games=Math.floor(rnd(20,900));const wr=rnd(.42,.58);const opp={name:nick(),c:AVC[Math.floor(Math.random()*AVC.length)],w:Math.round(games*wr),l:games-Math.round(games*wr)};
   const side=lv>st.rank?'초':lv<st.rank?'한':(Math.random()<.5?'초':'한');
-  overlay(`<div class="card"><p>매칭 완료!</p><div class="vs"><div>${avatar('나','#3b2712')}<p><b>나</b></p><p>${LVN(st.rank)} · ${side}</p></div><h3>VS</h3><div>${avatar(opp.name,opp.c)}<p><b>${esc(opp.name)}</b></p><p>${LVN(lv)} · ${side==='초'?'한':'초'}</p></div></div><p class="sub" style="color:#e2cfa8">전적 ${opp.w}승 ${opp.l}패 · AI 상대</p></div>`);
+  overlay(`<div class="card"><p>매칭 완료!</p><div class="vs"><div>${avatar('나','#3b2712')}<p><b>나</b></p><p>${LVN(st.rank)} · ${side}</p></div><h3>VS</h3><div>${avatar(opp.name,opp.c)}<p><b>${esc(opp.name)}</b></p><p>${LVN(lv)} · ${side==='초'?'한':'초'}</p></div></div><p class="sub" style="color:#e2cfa8">전적 ${opp.w}승 ${opp.l}패 · ${st.preHum?'사람 기보로 배운 AI':'AI 상대'}</p></div>`);
   snd('start');await sleep(2400);if(id!==matching)return;
   // 포진: 한이 먼저, 초가 보고
   const pickAi=()=>NAMES[Math.floor(Math.random()*4)];let han,cho;
@@ -608,7 +650,7 @@ async function matchStart(){const o={tc:'5'};const id=++matching;
   startGame(lv,o.tc,side,cho,han,opp)}
 function startGame(lv,tc,side,cho,han,opp){
   Object.assign(st,blank(),{me:side,cho,han,flip:side==='한',inLobby:false,hint:!!st.preHint});
-  const t=TC[tc];st.g={id:Date.now(),lv,tc,opp,res:null,hinted:false,clk:t?{w:{t:t[0],p:t[2],byo:false},b:{t:t[0],p:t[2],byo:false}}:null};
+  const t=TC[tc];st.g={id:Date.now(),lv,tc,opp,res:null,hinted:!!st.preHum,hum:!!st.preHum,clk:t?{w:{t:t[0],p:t[2],byo:false},b:{t:t[0],p:t[2],byo:false}}:null};
   sel=null;gameUiKey='';save();render();shout('대국 시작');getRules(0).then(()=>{render();pump()})}
 function finish(win,why){const g=st.g;if(!g||g.res)return;if(!rready&&!noDb)preFin=true;g.res={win,why};const mine=win===st.me;
   const before=st.rank;
@@ -942,7 +984,7 @@ function setMode(m){if(m===st.mode)return;const keep=['cho','han','fen','moves',
   Object.assign(st,blank(),st.snap[m]||{});st.mode=m;if(m==='quiz')st.quiz=null;if(m==='solo'&&!st.snap.solo)Object.assign(st,blank());
   sel=null;gameUiKey='';revKey='';save();syncSolo();render();if(brain)getRules(st.cur).then(()=>{render();pump()})}
 $('tabWatch').onclick=()=>{if(st.mode==='watch')return;if(st.snap.watch&&st.w)setMode('watch');else{setMode('ai');st.inLobby=true;save();render();$('lWatch').scrollIntoView({block:'start'})}};
-$('tabAi').onclick=()=>{if(st.mode==='ai'&&!gameOn()){st.inLobby=true;save();render();return}setMode('ai')};$('lStart').onclick=()=>{st.preHint=false;save();matchStart()};$('lPrac').onclick=()=>{st.preHint=true;save();matchStart()};
+$('tabAi').onclick=()=>{if(st.mode==='ai'&&!gameOn()){st.inLobby=true;save();render();return}setMode('ai')};$('lStart').onclick=()=>{st.preHint=false;st.preHum=false;save();matchStart()};$('lPrac').onclick=()=>{st.preHint=true;st.preHum=false;save();matchStart()};$('lHum').onclick=humGo;
 $('admSel').innerHTML=Array.from({length:27},(_,k)=>26-k).map(k=>`<option value="${k}">${LVN(k)}</option>`).join('');
 $('admOk').onclick=()=>{if(!rkAdmin||!rready||gameOn())return;const n=Math.max(0,Math.min(26,+$('admSel').value||0));if(n===st.rank){$('admMsg').textContent=`지금 급수가 ${LVN(n)}이에요.`;return}
   const b=st.rank;st.rank=n;st.wp=0;st.adj=1;st.rkSince=Date.now();save();render();$('admMsg').textContent=`${LVN(b)} → ${LVN(n)} 조정 완료.`};
